@@ -53,6 +53,37 @@ GtGemStoneMethodCoderModelExamples >> exampleExecutionActions [
 ]
 
 { #category : #examples }
+GtGemStoneMethodCoderModelExamples >> localInstanceVariableReferencesOfASharedClass [
+	"A GemStone method of a class that exists in Pharo too: the context menu of an instance variable offers its local references.
+	The variable token is a String, the instance variable names of the class are Symbols"
+
+	<gtExample>
+	<return: #GtGemStoneMethodCoderModel>
+	| coder viewModel node addOns |
+	coder := GtGemStoneMethodCoderModel new.
+	coder
+		initializeForClassName: #Association
+		isMeta: false
+		selector: #printKey
+		sourceString: 'printKey ^ key printString'
+		protocol: #accessing.
+	viewModel := coder asCoderViewModel.
+	viewModel moveCursorTo: 12.
+	node := coder nodeFrom: viewModel.
+	self assert: node name value equals: 'key'.
+	self assert: (coder isLocalInstanceVariable: node).
+	addOns := GtCoderAddOns new.
+	coder
+		addLocalInstanceVariableReferencesMenuAddOnsAst: coder astSync
+		to: addOns
+		from: viewModel.
+	self
+		assert: (addOns contextMenuActions collect: [ :each | each title asString ]) asArray
+		equals: #('Browse local references key').
+	^ coder
+]
+
+{ #category : #examples }
 GtGemStoneMethodCoderModelExamples >> ordinaryMethodsHaveNoExampleActions [
 	<gtExample>
 	| aCoder addOns |
@@ -76,4 +107,20 @@ GtGemStoneMethodCoderModelExamples >> ordinaryMethodsHaveNoExampleActions [
 		viewModel: nil.
 	self assert: addOns contextActions isEmpty.
 	^ addOns
+]
+
+{ #category : #examples }
+GtGemStoneMethodCoderModelExamples >> renamePageVariableInGemStoneSnippet [
+	"Renaming a page variable in a Pharo snippet renames it in the GemStone snippets of the page too; the name is a Symbol"
+
+	<gtExample>
+	<return: #GtGemStoneSnippetCoderModel>
+	| coder |
+	coder := GtGemStoneSnippetCoderModel new.
+	coder currentSourceString: 'x := x + 1.
+y := x'.
+	coder renameImplicitTemporary: #x to: 'z'.
+	self assert: coder currentSourceString equals: 'z := z + 1.
+y := z'.
+	^ coder
 ]
