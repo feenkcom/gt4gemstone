@@ -348,7 +348,21 @@ GtGemStoneGtCodeExporter >> excludedMethodsList [
 		Point >> #asMargin.
 		MemoryTelemetry >> #startSync:.
 		TelemetryPing >> #totalFullGCTimeMicroseconds.
-		TelemetryPing >> #totalScavengeGCTimeMicroseconds}
+		TelemetryPing >> #totalScavengeGCTimeMicroseconds.
+		GtLMagritteToolForMethodCompilationExamples
+			>> #compileNewClassSideTraitMethodWithoutProtocol.
+		GtLMagritteToolForMethodCompilationExamples >> #compileOverridingTraitMethod.
+		GtLMagritteToolForMethodCompilationExamples
+			>> #compileOverridingTraitMethodWithoutProtocol.
+		GtLMagritteToolForMethodRemovalExamples >> #removeClassSideTraitProvidedMethod.
+		GtLMagritteToolForMethodRemovalExamples >> #removeConflictingTraitMethod.
+		GtLMagritteToolForMethodRemovalExamples >> #removeMethodFromTrait.
+		GtLMagritteToolForMethodRemovalExamples >> #removeOverridingTraitMethod.
+		GtLMagritteToolForMethodRemovalExamples >> #removeTraitProvidedMethod.
+		GtLRefactoringCodeChangesExamples
+			>> #overrideOfTraitMethodIsReportedAsAddition.
+		GtLRefactoringCodeChangesExamples
+			>> #removeTraitMethodReportsOnlyTheTraitMethod}
 ]
 
 { #category : #accessing }
