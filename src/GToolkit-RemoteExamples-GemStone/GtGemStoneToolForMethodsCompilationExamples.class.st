@@ -14,7 +14,7 @@ GtGemStoneToolForMethodsCompilationExamples >> compileEmptyMethods [
 	call := self executeTool: GtGemStoneLlmToolForMethodsCompilation new
 		withArguments: (Dictionary new at: 'methods' put: #(); yourself).
 	self assert: (call result targetObject isKindOf: GtLMethodsCompilationResult).
-	self assert: call result targetObject methods isEmpty.
+	self assert: call result targetObject methodCompilationResults isEmpty.
 	^ call
 ]
 
@@ -33,7 +33,7 @@ GtGemStoneToolForMethodsCompilationExamples >> compileInstanceAndClassSideMethod
 		call := self executeTool: tool withArguments: (Dictionary new
 			at: 'methods' put: { instanceRequest. classRequest }; yourself).
 		self assert: (call result targetObject isKindOf: GtLMethodsCompilationResult).
-		results := call result targetObject methods.
+		results := call result targetObject methodCompilationResults.
 		self assert: results size equals: 2.
 		results do: [ :result |
 			self assert: result status equals: 'compiled'.
@@ -74,7 +74,7 @@ GtGemStoneToolForMethodsCompilationExamples >> compileMethodsWithExistingSource 
 			at: 'methods' put: {
 				self requestForSource: 'gtLlmBatchExample ^ 1' classSide: false.
 				self requestForSource: 'gtLlmBatchExample ^ 2' classSide: false }; yourself).
-		results := call result targetObject methods.
+		results := call result targetObject methodCompilationResults.
 		self assert: results size equals: 2.
 		self assert: results first oldMethod isNil.
 		self assert: results first status equals: 'compiled'.
@@ -103,7 +103,7 @@ GtGemStoneToolForMethodsCompilationExamples >> compileMethodsWithFailures [
 				self requestForSource: 'gtLlmBatchExample ^' classSide: false.
 				self requestForSource: 'gtLlmBatchExample ^ 3' classSide: false }; yourself).
 		self assert: (call result targetObject isKindOf: GtLMethodsCompilationResult).
-		results := call result targetObject methods.
+		results := call result targetObject methodCompilationResults.
 		self assert: results size equals: 3.
 		self assert: (results first isKindOf: GtLMissingDomainObject).
 		self assert: (results second isKindOf: GtLExceptionDomainObject).

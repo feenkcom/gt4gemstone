@@ -281,8 +281,6 @@ GtGemStoneGtCodeExporter >> excludedMethodsList [
 		GtLSmaCCToolForParserCompilationExamples >> #cleanUp.
 		GtLMethodChangeHistory >> #gtViewChangeIcon.
 		GtLDocumentDataViewExamples >> #samplePdfBytes.
-		GtLToolForExampleClassesRun
-			>> #extractExamplesFromMethodsFrom:in:reportingNotFoundIn:.
 		GtLToolForTestClassesRun >> #privatePerformToolCall:inContext:.
 		GtLOllamaMigrationExamples >> #gemma4Image.
 		GtLOllamaMigrationExamples >> #llama3PageInstructions.

@@ -15,7 +15,7 @@ Arguments:
 - methodName: string
 
 Return values:
-- foundMethods: array of method references
+- foundMethods: array of method references, such as Foo>>#bar or Foo class>>#bar
 - mayHaveMore: boolean indicating if there are more than 200 matches
 
 Example JSON arguments:
@@ -25,13 +25,7 @@ Example JSON arguments:
 
 Example JSON response:
 {
-  "foundMethods": [
-    {
-      "methodClassName": "Array",
-      "methodName": "at:",
-      "classSide": false
-    }
-  ],
+  "foundMethods": ["Array>>#at:"],
   "mayHaveMore": false
 }'
 ]
@@ -70,17 +64,15 @@ GtGemStoneLlmToolForMethodImplementors >> privatePerformToolCall: aToolCall inCo
 						ifTrue: [ methods ]
 						ifFalse: [ methods copyFrom: 1 to: 201 ].
 			limitedMethods collect: [ :method |
-				{ method inClass name asString. method selector asString. method inClass isMeta } ] ]
+				{ method inClass theNonMetaClass name asString. method selector asString. method inClass isMeta } ] ]
 		withArguments: { methodName asSymbol }
 		serializationStrategy: GtRsrWireSerializationStrategy.
 
 	limitedDescriptors := descriptors first: (200 min: descriptors size).
 	references := limitedDescriptors collect: [ :descriptor |
-		GtLMethodReference new
-			methodClassName: descriptor first;
-			methodName: descriptor second;
-			classSide: descriptor third;
-			yourself ].
+		GtLMethodReference className: descriptor first
+			selector: descriptor second
+			classSide: descriptor third ].
 	^ GtLMethodsSearchResult new
 		foundMethods: references;
 		mayHaveMore: descriptors size > 200;

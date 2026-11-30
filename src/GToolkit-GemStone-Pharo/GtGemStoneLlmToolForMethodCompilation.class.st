@@ -38,6 +38,7 @@ Example JSON arguments (new method):
 
 Example JSON response:
 {
+  "methodReference": "MyClass>>#myNewMethod",
   "status": "compiled"
 }'
 ]
@@ -101,11 +102,10 @@ GtGemStoneLlmToolForMethodCompilation >> privatePerformToolCall: aToolCall inCon
 			serializationStrategy: GtRsrWireSerializationStrategy.
 
 	details ifNil: [ ^ GtLMissingDomainObject new objectName: className ].
-	reference := GtLGemStoneMethodReference new
-			methodClassName: className;
-			methodName: (details at: 'selector');
-			classSide: isClassSide;
-			yourself.
+	reference := GtLMethodReference
+			className: className
+			selector: (details at: 'selector')
+			classSide: isClassSide.
 	oldMethod := (details at: 'oldSource')
 			ifNotNil: [ :oldSource | 
 				GtLMethodWithSource new

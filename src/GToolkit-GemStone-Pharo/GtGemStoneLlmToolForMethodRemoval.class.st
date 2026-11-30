@@ -26,6 +26,7 @@ Example JSON arguments:
 
 Example JSON response:
 {
+  "methodReference": "MyClass>>#myMethod",
   "status": "removed"
 }'
 ]
@@ -46,7 +47,7 @@ GtGemStoneLlmToolForMethodRemoval >> name [
 
 { #category : #private }
 GtGemStoneLlmToolForMethodRemoval >> privatePerformToolCall: aToolCall inContext: anExecutionContext [
-	| request className methodName isClassSide environmentId details reference removedMethod classDescription signature |
+	| request className methodName isClassSide environmentId details reference removedMethod classDescription |
 	request := aToolCall arguments at: 'methodRequest'.
 	self session ifNil: [ self error: 'No default GemStone session has been set' ].
 	className := request methodClassName asString.
@@ -78,14 +79,9 @@ GtGemStoneLlmToolForMethodRemoval >> privatePerformToolCall: aToolCall inContext
 
 	(details at: 'status') = 'missingClass'
 		ifTrue: [ ^ GtLMissingDomainObject new objectName: className ].
-	reference := GtLGemStoneMethodReference new
-		methodClassName: className;
-		methodName: methodName;
-		classSide: isClassSide;
-		yourself.
+	reference := request asMethodReference.
 	(details at: 'status') = 'missingMethod' ifTrue: [
-		signature := className , (isClassSide ifTrue: [ ' class>>#' ] ifFalse: [ '>>#' ]) , methodName.
-		^ GtLMissingDomainObject new objectName: signature ].
+		^ GtLMissingDomainObject new objectName: reference signatureString ].
 	removedMethod := GtLMethodWithSource new
 		methodReference: reference;
 		sourceCode: (details at: 'source');

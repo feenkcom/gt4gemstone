@@ -13,6 +13,14 @@ Class {
 	#category : #'GToolkit-GemStone-Pharo-MCP'
 }
 
+{ #category : #converting }
+GtLGemStoneMethodReference >> asMethodReference [
+	^ GtLMethodReference
+		className: self methodClassName
+		selector: self methodName
+		classSide: self isClassSide
+]
+
 { #category : #accessing }
 GtLGemStoneMethodReference >> classSide [
 	^ classSide ifNil: [ false ]
