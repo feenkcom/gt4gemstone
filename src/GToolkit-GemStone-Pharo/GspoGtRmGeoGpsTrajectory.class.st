@@ -76,6 +76,6 @@ GspoGtRmGeoGpsTrajectory >> osmMap [
 { #category : #accessing }
 GspoGtRmGeoGpsTrajectory >> records [
 
-	^ ((self proxyPerform: #asJsonDictionary) at: #records)
+	^ ((self proxyPerform: #asJsonDictionary) at: 'records')
 		collect: [ :each | GtRmGeoGpsRecord fromJsonDictionary: each ].
 ]
