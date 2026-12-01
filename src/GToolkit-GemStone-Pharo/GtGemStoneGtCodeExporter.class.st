@@ -241,7 +241,9 @@ GtGemStoneGtCodeExporter >> excludedClassList [
 	^ {GtGemStoneTopazExporterExamples.
 		GtExamplesCommandLineHandler.
 		GtLTraitMethodExamplesSubjects.
-		GtLMethodReferenceTraitExamples}
+		GtLMethodReferenceTraitExamples.
+		GtLTraitCompositionParser.
+		GtLTraitCompositionParserExamples}
 ]
 
 { #category : #private }
@@ -1379,6 +1381,15 @@ GtGemStoneGtCodeExporter >> stubClasses [
 	^ names asArray
 		collect: [ :each | Smalltalk globals at: each ifAbsent: [ nil ] ]
 		thenReject: [ :each | each isNil ]
+]
+
+{ #category : #accessing }
+GtGemStoneGtCodeExporter >> traitCompositionExcludedMethods [
+	"GemStone has no traits: its class definition tools refuse any trait composition without reading it."
+
+	<excludedMethods>
+	^ {GtLClassChangeDataExtractor >> #extractTraitCompositionIfError:.
+		GtLClassCreationDataExtractor >> #extractTraitCompositionIfError:}
 ]
 
 { #category : #accessing }
