@@ -288,7 +288,7 @@ GtGemStoneSourceCoderModel >> initializeShortcuts: addOns [
 
 { #category : #testing }
 GtGemStoneSourceCoderModel >> isLocalInstanceVariable: aNode [
-	^ self localBehavior allInstVarNames includes: aNode name value
+	^ self localBehavior allInstVarNames includesSameContentAs: aNode name value
 ]
 
 { #category : #accessing }

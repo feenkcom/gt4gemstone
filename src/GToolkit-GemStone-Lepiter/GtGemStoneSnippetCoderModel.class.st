@@ -102,7 +102,7 @@ GtGemStoneSnippetCoderModel >> gsBehaviourSpecification: aGsBehaviourSpecificati
 GtGemStoneSnippetCoderModel >> implicitVariableReferencesTo: aString do: aBlock [
 	self astSync
 		allNodesDo:
-			[ :each | (each isVariable and: [ aString = each variableName asString and: [ each whoDefines isNil ] ]) ifTrue: [ aBlock value: each ] ]
+			[ :each | (each isVariable and: [ (aString sameContentAs: each variableName asString) and: [ each whoDefines isNil ] ]) ifTrue: [ aBlock value: each ] ]
 ]
 
 { #category : #initialize }
