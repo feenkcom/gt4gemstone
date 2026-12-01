@@ -217,6 +217,15 @@ GtGemStoneGtCodeExporter >> alternateClassDefinitions [
 		yourself
 ]
 
+{ #category : #accessing }
+GtGemStoneGtCodeExporter >> classDataExtractorExcludedMethods [
+	"The Pharo-only parts of the class tools: GemStone has no traits, and its class tools look classes up with their own GemStone code."
+
+	<excludedMethods>
+	^ {GtLClassDataExtractor >> #extractTraitCompositionIfError:.
+		GtLClassDataExtractor >> #superclassNamed:ifError:}
+]
+
 { #category : #private }
 GtGemStoneGtCodeExporter >> configuredExporter [
 	| configuredExporter |
@@ -243,7 +252,8 @@ GtGemStoneGtCodeExporter >> excludedClassList [
 		GtLTraitMethodExamplesSubjects.
 		GtLMethodReferenceTraitExamples.
 		GtLTraitCompositionParser.
-		GtLTraitCompositionParserExamples}
+		GtLTraitCompositionParserExamples.
+		GtLClassDataExtractorExamples}
 ]
 
 { #category : #private }
@@ -1381,15 +1391,6 @@ GtGemStoneGtCodeExporter >> stubClasses [
 	^ names asArray
 		collect: [ :each | Smalltalk globals at: each ifAbsent: [ nil ] ]
 		thenReject: [ :each | each isNil ]
-]
-
-{ #category : #accessing }
-GtGemStoneGtCodeExporter >> traitCompositionExcludedMethods [
-	"GemStone has no traits: its class definition tools refuse any trait composition without reading it."
-
-	<excludedMethods>
-	^ {GtLClassChangeDataExtractor >> #extractTraitCompositionIfError:.
-		GtLClassCreationDataExtractor >> #extractTraitCompositionIfError:}
 ]
 
 { #category : #accessing }
