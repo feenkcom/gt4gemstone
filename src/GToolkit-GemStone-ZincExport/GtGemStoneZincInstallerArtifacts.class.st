@@ -274,9 +274,9 @@ GtGemStoneZincInstallerArtifacts class >> saveLiveSourcesToWorkingCopy [
 	| repository packages helperNames descriptorSelectors difference selected filtered |
 	repository := IceRepository registry detect: [ :each | each name = 'gt4gemstone' ].
 	packages := #('GToolkit-GemStone-ZincExport' 'GToolkit-GemStone-Pharo').
-	helperNames := (PackageOrganizer default packageNamed: 'GToolkit-GemStone-ZincExport') definedClasses collect: [ :each | each name ].
+	helperNames := (PackageOrganizer default packageNamed: 'GToolkit-GemStone-ZincExport') definedClasses collect: [ :each | each name asString ].
 	descriptorSelectors := #().
-	(repository workingCopy modifiedPackages anySatisfy: [ :package | (packages includes: package name) not ])
+	(repository workingCopy modifiedPackages anySatisfy: [ :package | (packages includes: package name asString) not ])
 		ifTrue: [ self error: 'Unrelated live package modifications; source save refused' ].
 	difference := IceDiff new
 		sourceVersion: repository workingCopy;
