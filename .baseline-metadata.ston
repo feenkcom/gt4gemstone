@@ -1,9 +1,9 @@
 {
 	"repositories" : {
-		"github://feenkcom/gtoolkit-remote/src" : "v0.9.256",
-		"github://feenkcom/gt4llm/src" : "v0.7.385",
+		"github://feenkcom/gtoolkit-remote/src" : "v0.9.257",
+		"github://feenkcom/gt4llm/src" : "v0.7.386",
 		"github://gemtalk/PharoGemStoneFFI/src" : "tag_v1.1",
-		"github://feenkcom/lepiter/src" : "v0.7.483",
+		"github://feenkcom/lepiter/src" : "v0.7.484",
 		"github://feenkcom/gtoolkit-wireencoding/src" : "v0.6.42",
 		"github://feenkcom/RemoteServiceReplication/src" : "5a53d04cb91c4769269a304c7be946477dad5ccf"
 	}
