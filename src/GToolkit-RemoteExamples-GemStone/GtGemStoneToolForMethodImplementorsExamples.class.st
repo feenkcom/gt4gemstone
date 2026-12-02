@@ -21,7 +21,7 @@ GtGemStoneToolForMethodImplementorsExamples >> implementorsForExistingMethodName
 	self assert: (targetObject isKindOf: GtLMethodsSearchResult).
 	self assert: targetObject foundMethods isNotEmpty.
 	self assert: (targetObject foundMethods anySatisfy: [ :each |
-		each methodSignature = 'Array>>#at:' ]).
+		each signatureString = 'Array>>#at:' ]).
 	^ call
 ]
 

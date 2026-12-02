@@ -217,6 +217,15 @@ GtGemStoneGtCodeExporter >> alternateClassDefinitions [
 		yourself
 ]
 
+{ #category : #accessing }
+GtGemStoneGtCodeExporter >> classDataExtractorExcludedMethods [
+	"The Pharo-only parts of the class tools: GemStone has no traits, and its class tools look classes up with their own GemStone code."
+
+	<excludedMethods>
+	^ {GtLClassDataExtractor >> #extractTraitCompositionIfError:.
+		GtLClassDataExtractor >> #superclassNamed:ifError:}
+]
+
 { #category : #private }
 GtGemStoneGtCodeExporter >> configuredExporter [
 	| configuredExporter |
@@ -241,7 +250,10 @@ GtGemStoneGtCodeExporter >> excludedClassList [
 	^ {GtGemStoneTopazExporterExamples.
 		GtExamplesCommandLineHandler.
 		GtLTraitMethodExamplesSubjects.
-		GtLMethodReferenceTraitExamples}
+		GtLMethodReferenceTraitExamples.
+		GtLTraitCompositionParser.
+		GtLTraitCompositionParserExamples.
+		GtLClassDataExtractorExamples}
 ]
 
 { #category : #private }
@@ -283,8 +295,6 @@ GtGemStoneGtCodeExporter >> excludedMethodsList [
 		GtLSmaCCToolForParserCompilationExamples >> #cleanUp.
 		GtLMethodChangeHistory >> #gtViewChangeIcon.
 		GtLDocumentDataViewExamples >> #samplePdfBytes.
-		GtLToolForExampleClassesRun
-			>> #extractExamplesFromMethodsFrom:in:reportingNotFoundIn:.
 		GtLToolForTestClassesRun >> #privatePerformToolCall:inContext:.
 		GtLOllamaMigrationExamples >> #gemma4Image.
 		GtLOllamaMigrationExamples >> #llama3PageInstructions.

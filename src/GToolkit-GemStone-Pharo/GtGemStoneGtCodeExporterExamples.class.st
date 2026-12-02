@@ -274,7 +274,7 @@ GtGemStoneGtCodeExporterExamples >> staticAnalysisClassifiesKnownFailures [
 	self assert: ((generated at: #stubClasses) includes: GtRBNamespace).
 	self
 		assert: ((generated at: #excludedMethods)
-				includes: GtLClassCreationDataExtractor >> #extractSuperclassIfError:).
+				includes: GtLClassDataExtractor >> #superclassNamed:ifError:).
 	self
 		assert: ((generated at: #excludedMethods) includes: GtLSmaCCModel >> #grammarFor:).	"Methods with a gsCode: variant are exported from the pragma source, so the analysis skips them."
 	self

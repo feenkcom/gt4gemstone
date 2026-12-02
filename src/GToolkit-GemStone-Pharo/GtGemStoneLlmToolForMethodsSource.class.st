@@ -17,6 +17,14 @@ Example JSON arguments:
     {"methodClassName": "Collection", "methodName": "withAll:", "classSide": true},
     {"methodClassName": "Dictionary", "methodName": "at:", "classSide": false}
   ]
+}
+
+Example JSON response (each method is named by its method reference):
+{
+  "methods": [
+    {"methodReference": "Collection class>>#withAll:", "sourceCode": "..."},
+    {"methodReference": "Dictionary>>#at:", "sourceCode": "..."}
+  ]
 }'
 ]
 
@@ -41,15 +49,10 @@ GtGemStoneLlmToolForMethodsSource >> privatePerformToolCall: aToolCall inContext
 	descriptors := arguments at: 'methodDescriptors'.
 	self session ifNil: [ self error: 'No default GemStone session has been set' ].
 	methods := descriptors collect: [ :descriptor |
-		| className methodName isClassSide source reference |
+		| className methodName isClassSide source |
 		className := descriptor methodClassName asString.
 		methodName := descriptor methodName asString.
 		isClassSide := descriptor classSide.
-		reference := GtLGemStoneMethodReference new
-			methodClassName: className;
-			methodName: methodName;
-			classSide: isClassSide;
-			yourself.
 		source := self session
 			evaluateBlockAndWait: [ :clsName :selector :classSide |
 				| cls |
@@ -62,7 +65,9 @@ GtGemStoneLlmToolForMethodsSource >> privatePerformToolCall: aToolCall inContext
 			withArguments: { className asSymbol. methodName asSymbol. isClassSide }
 			serializationStrategy: GtRsrWireSerializationStrategy.
 		source
-			ifNil: [ GtLMissingDomainObject new objectName: (className , (isClassSide ifTrue: [ ' class>>#' ] ifFalse: [ '>>#' ]), methodName) ]
-			ifNotNil: [ GtLMethodWithSource new methodReference: reference; sourceCode: source; yourself ] ].
+			ifNil: [ "Printed here: the method reference is built only for a method the stone found, because its constructor rejects a class name with a space"
+				GtLMissingDomainObject new
+					objectName: className , (isClassSide ifTrue: [ ' class' ] ifFalse: [ '' ]) , '>>#' , methodName ]
+			ifNotNil: [ GtLMethodWithSource new methodReference: descriptor asMethodReference; sourceCode: source; yourself ] ].
 	^ GtLMethodsWithSource new methods: methods asArray
 ]

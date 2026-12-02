@@ -26,7 +26,7 @@ Arguments:
 
 Return values:
 - givenClassName: the input class name string
-- references: array of method references
+- references: array of method references, such as Foo>>#bar or Foo class>>#bar
 - mayHaveMore: boolean indicating if there are more than 200 matches
 
 Example JSON arguments:
@@ -37,13 +37,7 @@ Example JSON arguments:
 Example JSON response:
 {
   "givenClassName": "GtGemStoneEvaluationContext",
-  "references": [
-    {
-      "methodClassName": "GtGemStoneEvaluationContextTest",
-      "methodName": "testVariableInfoAtFrameLevel",
-      "classSide": false
-    }
-  ],
+  "references": ["GtGemStoneEvaluationContextTest>>#testVariableInfoAtFrameLevel"],
   "mayHaveMore": false
 }'
 ]
@@ -76,18 +70,16 @@ GtGemStoneLlmToolForClassReferences >> privatePerformToolCall: aToolCall inConte
 						ifTrue: [ methods ]
 						ifFalse: [ methods copyFrom: 1 to: 201 ].
 					limitedMethods collect: [ :method |
-						{ method inClass name asString. method selector asString. method inClass isMeta } ] ] ]
+						{ method inClass theNonMetaClass name asString. method selector asString. method inClass isMeta } ] ] ]
 		withArguments: { className asSymbol }
 		serializationStrategy: GtRsrWireSerializationStrategy.
 	descriptors ifNil: [ ^ GtLMissingDomainObject new objectName: className ].
 
 	limitedDescriptors := descriptors first: (200 min: descriptors size).
 	references := limitedDescriptors collect: [ :descriptor |
-		GtLMethodReference new
-			methodClassName: descriptor first;
-			methodName: descriptor second;
-			classSide: descriptor third;
-			yourself ].
+		GtLMethodReference className: descriptor first
+			selector: descriptor second
+			classSide: descriptor third ].
 	^ GtLClassReferences new
 		givenClassName: className;
 		references: references;

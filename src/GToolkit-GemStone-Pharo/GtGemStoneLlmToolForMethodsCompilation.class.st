@@ -23,7 +23,7 @@ Example JSON arguments (modifying an existing method, then adding a new one):
 ]}
 
 Example JSON response:
-{"methods": [{"status": "compiled"}, {"status": "compiled"}]}'
+{"methodCompilationResults": [{"methodReference": "MyClass>>#myMethod", "status": "compiled"}, {"methodReference": "MyClass class>>#anotherMethod", "status": "compiled"}]}'
 ]
 
 { #category : #'magritte descriptions' }
@@ -54,6 +54,6 @@ GtGemStoneLlmToolForMethodsCompilation >> privatePerformToolCall: aToolCall inCo
 			on: Error
 			do: [ :error | GtLExceptionDomainObject freeze: error ] ].
 	^ GtLMethodsCompilationResult new
-		methods: results asArray;
+		methodCompilationResults: results asArray;
 		yourself
 ]

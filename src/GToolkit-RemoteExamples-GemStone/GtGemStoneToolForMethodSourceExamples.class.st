@@ -26,7 +26,7 @@ GtGemStoneToolForMethodSourceExamples >> methodSourcesForExistingMethods [
 	self assert: (targetObject methods allSatisfy: [ :each | each isKindOf: GtLMethodWithSource ]).
 	self assert: targetObject methods first sourceCode isNotEmpty.
 	self assert: targetObject methods second sourceCode isNotEmpty.
-	self assert: targetObject methods first methodReference class equals: GtLGemStoneMethodReference.
+	self assert: targetObject methods first methodReference class equals: GtLMethodReference.
 	^ call
 ]
 
