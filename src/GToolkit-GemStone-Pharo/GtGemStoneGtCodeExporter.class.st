@@ -389,7 +389,6 @@ GtGemStoneGtCodeExporter >> excludedMethodsList [
 		GtExampleSubject >> #gtParametrizedExamplesContained.
 		GtExampleThemeIcon >> #basicForm.
 		GtDummyExamplesInSubclass >> #dCallSuper.
-		GtExampleGroup >> #gtInspectorExamplesIn:.
 		GtExampleThemeIcon >> #exists.
 		Deprecation >> #freeze.
 		GtExamplesCommandLineHandler >> #runPackages.
