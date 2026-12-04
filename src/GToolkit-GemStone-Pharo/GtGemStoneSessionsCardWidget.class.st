@@ -11,24 +11,27 @@ Class {
 
 { #category : #'instance creation' }
 GtGemStoneSessionsCardWidget class >> addToHomeSectionCardsContainer: cardsContainer in: aGtHomeSection [
-
-	cardsContainer
-		addChild: (BrFrame new
-			background: Color white;
-			aptitude: BrShadowAptitude new beLarge;
-			geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
-			padding: (BlInsets top: 0 bottom: 10 left: 10 right: 10);
-			margin: (BlInsets
-				top: aGtHomeSection spaceGap
-				left: 2 * aGtHomeSection spaceGap
-				bottom: 2 * aGtHomeSection spaceGap
-				right: 2 * aGtHomeSection spaceGap);
-			size: 325 @ 150;
-			addChild: (self new
-				matchParent;
-				constraintsDo: [ :c | 
-					c frame horizontal alignLeft.
-					c frame vertical alignCenter ]))
+	cardsContainer addChild: ((BrFrame new)
+				background: BlTheme default default contentBackground;
+				aptitude: BrShadowAptitude new beLarge;
+				geometry: (BlRoundedRectangleGeometry cornerRadius: 2);
+				padding: (BlInsets
+							top: 0
+							bottom: 10
+							left: 10
+							right: 10);
+				margin: (BlInsets
+							top: aGtHomeSection spaceGap
+							left: 2 * aGtHomeSection spaceGap
+							bottom: 2 * aGtHomeSection spaceGap
+							right: 2 * aGtHomeSection spaceGap);
+				size: 325 @ 150;
+				addChild: ((self new)
+							matchParent;
+							constraintsDo: 
+									[:c |
+									c frame horizontal alignLeft.
+									c frame vertical alignCenter]))
 ]
 
 { #category : #callbacks }
