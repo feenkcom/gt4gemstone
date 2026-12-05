@@ -186,7 +186,62 @@ GtGemStoneGtCodeExporter >> additionalClassList [
 { #category : #private }
 GtGemStoneGtCodeExporter >> additionalClassNames [
 	<additionalClassNames>
-	^ #(#ArithmeticError #AssertionFailure #AsyncFutureExecutionError #AsyncMutex #AsyncMutexExamples #AutomaticRewriting #BlDevScripterAssertionFailure #ConnectionClosed #DateError #DateParser #DefaultExecutionEnvironment #Deprecation #DeprecationPerformedNotification #DomainError #ExecutionEnvironment #GtBasicGroup #GtDateTimeUtilityExamples #GtExampleComparisonExceptionWithDebuggingViews #GtGemStoneCheckSuite #GtGemStoneExtensionMethod #GtGemStoneExtensionMethods #GtGsSecureSocketStream #KeyNotFound #Mutex #MutexTest #NetworkError #NotFound #OCCodeError #OrderedDictionary #OrderedDictionaryTest #Point #RBRefactoringError #Rectangle #RectangleTest #SmaCCParserError #SubscriptOutOfBounds #SystemNotification #TestExecutionEnvironment #TestExecutionService #TestSkipped #TestTookTooMuchTime #ZnDefaultCharacterEncoder #ZnIgnoreNewLineWriterStream #ZnMaximumNumberOfDictionaryEntries #ZnMultiValueDictionary #ZnPercentEncoder #ZnPortNotANumber #ZnResourceMetaUtils #ZnTooManyDictionaryEntries #ZnUnknownScheme #ZnUrl #ZnUrlTest)
+	^ #(
+		#ArithmeticError
+		#AssertionFailure
+		#AsyncFutureCancelled
+		#AsyncFutureExecutionError
+		#AsyncMutex
+		#AsyncMutexExamples
+		#AutomaticRewriting
+		#BlDevScripterAssertionFailure
+		#ConnectionClosed
+		#DateError
+		#DateParser
+		#DefaultExecutionEnvironment
+		#Deprecation
+		#DeprecationPerformedNotification
+		#DomainError
+		#ExecutionEnvironment
+		#GtBasicGroup
+		#GtDateTimeUtilityExamples
+		#GtExampleComparisonExceptionWithDebuggingViews
+		#GtGemStoneCheckSuite
+		#GtGemStoneExtensionMethod
+		#GtGemStoneExtensionMethods
+		#GtGsSecureSocketStream
+		#KeyNotFound
+		#LeDuplicatePageIdError
+		#Mutex
+		#MutexTest
+		#NetworkError
+		#NotFound
+		#OCCodeError
+		#OrderedDictionary
+		#OrderedDictionaryTest
+		#Point
+		#RBRefactoringError
+		#Rectangle
+		#RectangleTest
+		#SmaCCParserError
+		#SubscriptOutOfBounds
+		#SystemNotification
+		#TestExecutionEnvironment
+		#TestExecutionService
+		#TestSkipped
+		#TestTookTooMuchTime
+		#ZnDefaultCharacterEncoder
+		#ZnIgnoreNewLineWriterStream
+		#ZnMaximumNumberOfDictionaryEntries
+		#ZnMultiValueDictionary
+		#ZnPercentEncoder
+		#ZnPortNotANumber
+		#ZnResourceMetaUtils
+		#ZnTooManyDictionaryEntries
+		#ZnUnknownScheme
+		#ZnUrl
+		#ZnUrlTest
+	)
 ]
 
 { #category : #private }
@@ -334,7 +389,6 @@ GtGemStoneGtCodeExporter >> excludedMethodsList [
 		GtExampleSubject >> #gtParametrizedExamplesContained.
 		GtExampleThemeIcon >> #basicForm.
 		GtDummyExamplesInSubclass >> #dCallSuper.
-		GtExampleGroup >> #gtInspectorExamplesIn:.
 		GtExampleThemeIcon >> #exists.
 		Deprecation >> #freeze.
 		GtExamplesCommandLineHandler >> #runPackages.
@@ -374,7 +428,8 @@ GtGemStoneGtCodeExporter >> excludedMethodsList [
 		GtLRefactoringCodeChangesExamples
 			>> #overrideOfTraitMethodIsReportedAsAddition.
 		GtLRefactoringCodeChangesExamples
-			>> #removeTraitMethodReportsOnlyTheTraitMethod}
+			>> #removeTraitMethodReportsOnlyTheTraitMethod.
+		AutomaticRewriting >> #privateClearForLogWithMessageText:}
 ]
 
 { #category : #accessing }
@@ -398,7 +453,7 @@ GtGemStoneGtCodeExporter >> exporter [
 { #category : #accessing }
 GtGemStoneGtCodeExporter >> gsCodeClassList [
 	<gsCodeClasses>
-	^ #(#Class #CurrentExecutionEnvironment #Exception #GsNMethod #GtExample #GtExampleClassResolver #GtExampleDependenciesResolver #GtExampleEvaluator #GtExampleMethodResolver #GtExampleResultNoValue #GtGemStoneExtensionMethod #GtGemStoneTopazExporterExamples #GtLClassChangeDataExtractor #GtLClassDefinitionDescription #GtLClassDescription #GtLDataView #GtLMagritteToolForClassCommentChange #GtLMagritteToolForClassCommentChangeExamples #GtLMagritteToolForClassCreation #GtLMagritteToolForClassDefinitionChange #GtLMagritteToolForClassDefinitionChangeExamples #GtLMagritteToolForClassSearch #GtLMagritteToolForMethodCompilation #GtLMagritteToolForMethodsCompilationExamples #GtLMagritteToolForMethodsRemoval #GtLMagritteToolForMethodsRemovalExamples #GtLMagritteToolForObjectStorageSlotValue #GtLMcpGemStoneExamples #GtLMcpServer #GtLModelExamplesExecutor #GtLSerializedObjectValue #GtLSerializedSlotInfo #GtLToolForExampleClassesRun #GtLToolForExampleClassesRunExamples #GtLWrappedObjectModel #GtMagriteJSONDataCreationVisitor #GtProcessStackOverflowChecker #Metaclass3 #Object #Pragma #Symbol)
+	^ #(#Class #CurrentExecutionEnvironment #Exception #GsNMethod #GtExample #GtExampleClassResolver #GtExampleDependenciesResolver #GtExampleEvaluator #GtExampleMethodResolver #GtExampleResultNoValue #GtGemStoneExtensionMethod #GtGemStoneTopazExporterExamples #GtLAbstractMagritteFunctionToolExamples #GtLClassChangeDataExtractor #GtLClassDefinitionDescription #GtLClassDescription #GtLDataView #GtLMagritteToolForClassCommentChange #GtLMagritteToolForClassCommentChangeExamples #GtLMagritteToolForClassCreation #GtLMagritteToolForClassDefinitionChange #GtLMagritteToolForClassDefinitionChangeExamples #GtLMagritteToolForClassRemovalExamples #GtLMagritteToolForClassSearch #GtLMagritteToolForMethodCompilation #GtLMagritteToolForMethodsCompilationExamples #GtLMagritteToolForMethodsRemoval #GtLMagritteToolForMethodsRemovalExamples #GtLMagritteToolForObjectStorageSlotValue #GtLMcpGemStoneExamples #GtLMcpServer #GtLModelExamplesExecutor #GtLSerializedObjectValue #GtLSerializedSlotInfo #GtLToolForExampleClassesRun #GtLToolForExampleClassesRunExamples #GtLWrappedObjectModel #GtMagriteJSONDataCreationVisitor #GtProcessStackOverflowChecker #Metaclass3 #Object #Pragma #Symbol)
 ]
 
 { #category : #accessing }
@@ -692,6 +747,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#AsyncFutureExecutionAtomicWaker
 		#AsyncFutureExecutionConfiguration
 		#AsyncFutureExecutionContext
+		#AsyncFutureExecutionLowPriority
 		#AsyncFuturePromise
 		#AsyncFutureThreadPool
 		#AsyncFutureThreadPoolTestService
@@ -702,6 +758,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#AsyncMapStream
 		#AsyncMapWithCacheStream
 		#AsyncMapWithIndexStream
+		#AsyncNoneErrorHandler
 		#AsyncObservableValue
 		#AsyncOnceStream
 		#AsyncOptionalValue
@@ -736,7 +793,9 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#BlAbsolutePositionAnchor
 		#BlArrowheadSimpleArrow
 		#BlAttributedTextElement
+		#BlBackground
 		#BlBasicLayout
+		#BlBezierElement
 		#BlBorder
 		#BlCircleGeometry
 		#BlClickEvent
@@ -747,10 +806,14 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#BlDoubleClickEvent
 		#BlElement
 		#BlElementAddedToSceneGraphEvent
+		#BlElementBottomRightAnchor
+		#BlElementCenterLeftAnchor
+		#BlElementCenterRightAnchor
 		#BlElementLayoutComputedEvent
 		#BlElementScrolledEvent
 		#BlElementSelectedStateWish
 		#BlElementState
+		#BlElementTopRightAnchor
 		#BlElementUniqueId
 		#BlElementUniqueState
 		#BlEllipseGeometry
@@ -764,6 +827,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#BlFocusSearchDirectionForward
 		#BlFontFamilyAttribute
 		#BlFontItalicAttribute
+		#BlFontSizeAttribute
 		#BlFontWeightAttribute
 		#BlFrameLayout
 		#BlGlamorousExpanderShadowAptitude
@@ -783,9 +847,12 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#BlMouseOutEvent
 		#BlMouseOverEvent
 		#BlNullEffect
+		#BlOnceLayout
 		#BlOutskirts
 		#BlParabollaArcElement
+		#BlPerpendicularAnchor
 		#BlPromiseTask
+		#BlPullHandler
 		#BlRectangleGeometry
 		#BlRelativeElevation
 		#BlRepeatedTaskAction
@@ -801,6 +868,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#BlTaskAction
 		#BlText
 		#BlTextAttributesBuilder
+		#BlTextFontAndStyleBuilder
 		#BlTextForegroundAttribute
 		#BlTextNullStyler
 		#BlTextStyler
@@ -846,11 +914,13 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#BrGlamorousColors
 		#BrGlamorousColumnedListItemElementWithContextMenuDecorator
 		#BrGlamorousColumnedListSelectableRowElementStencilBuilder
+		#BrGlamorousDarkTheme
 		#BrGlamorousEditableLabelAptitude
 		#BrGlamorousExpanderSubtleAptitude
 		#BrGlamorousFocusableShadowAptitude
 		#BrGlamorousIcons
 		#BrGlamorousLabelAptitude
+		#BrGlamorousLightTheme
 		#BrGlamorousListItemAptitude
 		#BrGlamorousListLabelAptitude
 		#BrGlamorousPopoverPinnableAptitude
@@ -934,10 +1004,13 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#BrVerticalPane
 		#BrWidgetModel
 		#BrWish
+		#CDFluidClassDefinitionParser
+		#ClassDefinitionPrinter
 		#Clipboard
 		#Color
 		#CommandLineHandler
 		#CompiledMethod
+		#Context
 		#ContextStackSignal
 		#CurrentExecutionEnvironment
 		#DebugAction
@@ -948,6 +1021,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#EpClassRemoval
 		#EpMethodAddition
 		#EpMethodRemoval
+		#EpMonitor
 		#FLSerializer
 		#File
 		#FileSystemDirectoryEntry
@@ -963,6 +1037,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#GtButtonAttribute
 		#GtCachedTextExpandButtonAttribute
 		#GtCharacterGroupDiffSplitter
+		#GtClassBlueprint
 		#GtClassCoderTool
 		#GtClassesCompletionStrategy
 		#GtClipboard
@@ -1018,6 +1093,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#GtGeminiClient
 		#GtGenericPharoStyler
 		#GtGitRepository
+		#GtGradHorizontalDominanceTreeLayout
 		#GtHomeCard
 		#GtHomeMultiCardSection
 		#GtInsertTextCompletionAction
@@ -1029,6 +1105,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#GtInspectorRoundButtonStencil
 		#GtInspectorSampleWithExceptionsInExtensions
 		#GtInspectorTool
+		#GtLineDiffSplitter
 		#GtLlmAbstractFunctionTool
 		#GtLlmActionCall
 		#GtLlmActionMessage
@@ -1102,6 +1179,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#GtPackageCoderTool
 		#GtPager
 		#GtPagerSettings
+		#GtPharoCodeModifier
 		#GtPharoCoderUIUtility
 		#GtPharoCreationForm
 		#GtPharoDummiesGenerator
@@ -1116,6 +1194,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#GtPhlowActionsCollector
 		#GtPhlowBrowseDefinitionAptitude
 		#GtPhlowBuildContext
+		#GtPhlowCanvassableView
 		#GtPhlowChangeAction
 		#GtPhlowChangeActionAffectedMethodContext
 		#GtPhlowChangeActionContext
@@ -1163,6 +1242,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#GtPretrainedEncoder
 		#GtProcessStackOverflowChecker
 		#GtPushUpMethodRefactoring
+		#GtRBAddClassChange
 		#GtRBAddClassWithVarsRefactoring
 		#GtRBAddMethodRefactoring
 		#GtRBCompositeTransformation
@@ -1175,6 +1255,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#GtRemoteRunner
 		#GtRenameActionAnnouncement
 		#GtRenameController
+		#GtRenameInstanceVariableRefactoring
 		#GtRenameLiteralItemController
 		#GtRenameSelectorEditorAttribute
 		#GtReplaceSubtextCompletionAction
@@ -1242,6 +1323,11 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#GtWorld
 		#GtWorldElement
 		#HSVAColorSelectorMorph
+		#IceDiff
+		#IceMCDefinitionImporter
+		#IceNode
+		#IceOperation
+		#IcePackageDefinition
 		#IceRepository
 		#JSONParser
 		#LayoutFrame
@@ -1252,12 +1338,14 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#LeDatabasesRegistry
 		#LeExampleAnnotationNode
 		#LeExampleSnippet
+		#LeExampleSnippetChange
 		#LeExplicitlyAttachedLinksExamples
 		#LeExternalUrlLinkNode
 		#LeFileReference
 		#LeFileSelectStencil
 		#LeIcons
 		#LeJsonV4
+		#LeLocalStoreLoad
 		#LeLogicalDatabase
 		#LeMarkdownTableExamples
 		#LeObjectReferenceAnnotationAdapter
@@ -1270,18 +1358,24 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#LePharoSnippet
 		#LePictureSnippet
 		#LePythonSnippet
+		#LeRemoveSnippetChange
 		#LeShellScriptSnippet
 		#LeSnippetChange
 		#LeSnippetStyler
 		#LeSnippetStylerVisitor
+		#LeStringSnippet
 		#LeTextCoderSnippetViewModel
 		#LeTextSnippet
 		#LeTextSnippetAttributeExampleElementId
 		#LeTextSnippetAttributeLabelElementId
 		#LeTextualSnippet
 		#LeUID
+		#LeUnknownSnippet
 		#LepiterConstants
 		#LinkedList
+		#MCClassDefinition
+		#MCMethodDefinition
+		#MCSnapshot
 		#Margin
 		#MemoryLogger
 		#MessageTally
@@ -1292,6 +1386,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#NetNameResolver
 		#NonInteractiveTranscript
 		#NumberParser
+		#OCDoItSemanticScope
 		#OCParseTreeRewriter
 		#OSEnvironment
 		#OSPlatform
@@ -1312,6 +1407,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#Process
 		#ProcessMonitorTestService
 		#ProtoObject
+		#Protocol
 		#RBAddMethodChange
 		#RBCondition
 		#RBMethodRefactoring
@@ -1319,9 +1415,12 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#RBParseTreeRewriter
 		#RBParser
 		#RBPushDownMethodRefactoring
+		#RBRemoveClassTransformation
 		#RBRemoveInstanceVariableChange
 		#RBRemoveMethodChange
 		#RBRemoveMethodRefactoring
+		#RBRenameClassChange
+		#RBRenameClassVariableRefactoring
 		#RBRenameMethodRefactoring
 		#RBScanner
 		#RecursionStopper
@@ -1348,8 +1447,12 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#SystemNavigation
 		#TAsyncFuture
 		#TGtLExampleComposedTrait
+		#TGtLExampleReferenceTraitFixture
+		#TGtLExampleReferenceUsersTraitFixture
 		#TGtLExampleTrait
+		#TGtLWithChat
 		#TaSequence
+		#TaSingleComposition
 		#TaskAtQueue
 		#ThemeIcons
 		#TraitChange
@@ -1359,6 +1462,7 @@ GtGemStoneGtCodeExporter >> stubClassNames [
 		#WeakIdentityKeyDictionary
 		#WebBrowser
 		#XMLHTMLParser
+		#ZdcSocketStream
 		#ZnBasicAuthenticator
 		#ZnByteArrayEntity
 		#ZnClient
