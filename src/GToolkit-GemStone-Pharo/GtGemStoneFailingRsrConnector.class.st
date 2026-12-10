@@ -10,6 +10,22 @@ Class {
 	#category : #'GToolkit-GemStone-Pharo-Examples'
 }
 
+{ #category : #accessing }
+GtGemStoneFailingRsrConnector class >> leJsonV4AttributeMapping [
+	"Answer the Array of attribute to store keys.
+	Subclasses should override this with their attributes."
+
+	^ super leJsonV4AttributeMapping copyWithoutAll: 
+		(#(setupFailure logoutFailure) collect: [ :aSymbol |
+			aSymbol -> aSymbol ])
+]
+
+{ #category : #accessing }
+GtGemStoneFailingRsrConnector class >> leJsonV4Name [
+
+	^ 'gemstoneFailingGciConnector'
+]
+
 { #category : #initialization }
 GtGemStoneFailingRsrConnector >> initialize [
 	super initialize.
