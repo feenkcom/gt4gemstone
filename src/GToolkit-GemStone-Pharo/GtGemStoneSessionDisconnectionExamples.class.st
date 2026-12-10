@@ -11,6 +11,27 @@ GtGemStoneSessionDisconnectionExamples >> announceRsrCloseOf: anRsrConnection [
 
 ]
 
+{ #category : #asserting }
+GtGemStoneSessionDisconnectionExamples >> assertFailedRsrSetupLogsOutTheGciSessionUsing: connector [
+	| registry session raisedError |
+	registry := GtGemStoneSessionKeepAliveExamples new emptyRegistry.
+	session := GtGemStoneSession new
+			connector: connector;
+			registry: registry;
+			yourself.
+	[ [ session connect ] on: Error do: [ :error | raisedError := error ].
+	self assert: raisedError == connector setupFailure.
+	self assert: connector logoutCount equals: 1.
+	self assert: (GsSession sessionIsValid: connector rawSession) not.
+	self assert: session isRunning not.
+	self assert: session connection isNil.
+	self assert: session evaluator isNil.
+	self assert: session connectionRecords isEmpty.
+	self assert: registry activeSessions isEmpty ]
+		ensure: [ GsSession removeSession: connector rawSession ].
+	^ session
+]
+
 { #category : #'examples - gem log' }
 GtGemStoneSessionDisconnectionExamples >> busySessionDoesNotReadTheGemLog [
 	<gtExample>
@@ -285,6 +306,24 @@ GtGemStoneSessionDisconnectionExamples >> failedGemDetailsDoNotPreventTheConnect
 	self assert: session transactionMode equals: #autoBegin.
 	^ session
 
+]
+
+{ #category : #examples }
+GtGemStoneSessionDisconnectionExamples >> failedLogoutPreservesTheRsrSetupError [
+	<gtExample>
+	<return: #GtGemStoneSession>
+	^ self
+		assertFailedRsrSetupLogsOutTheGciSessionUsing: (GtGemStoneFailingRsrConnector new
+				logoutFailure: (Error new messageText: 'Unable to log out of the GCI session');
+				yourself)
+]
+
+{ #category : #examples }
+GtGemStoneSessionDisconnectionExamples >> failedRsrSetupLogsOutTheGciSession [
+	<gtExample>
+	<return: #GtGemStoneSession>
+	^ self
+		assertFailedRsrSetupLogsOutTheGciSessionUsing: GtGemStoneFailingRsrConnector new
 ]
 
 { #category : #private }
