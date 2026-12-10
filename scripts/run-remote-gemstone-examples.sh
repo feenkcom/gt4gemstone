@@ -51,8 +51,7 @@ startstone gs64stone
 sleep 1
 # Run the remote examples
 imageDirectory=`pwd`
-cd ..
 echo "Run tests..."
-./gt-installer --verbose --workspace ${imageDirectory} test --disable-deprecation-rewrites --packages "GToolkit-RemoteExamples-GemStone"
+bin/GlamorousToolkit-cli  GlamorousToolkit.image parallelGemStoneExamples
 
 exit 0

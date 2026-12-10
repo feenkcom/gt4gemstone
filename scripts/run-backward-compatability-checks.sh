@@ -66,7 +66,7 @@ clean_up() {
 rename_result_xmls() {
   local gt_version="$1"
 
-  for file in $(ls GToolkit-RemoteExamples-GemStone-*.xml)
+  for file in $(ls ParallelExamples.xml)
   do
     mv $file $gt_version-$file
   done
