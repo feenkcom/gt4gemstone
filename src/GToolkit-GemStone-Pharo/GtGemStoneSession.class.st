@@ -296,34 +296,31 @@ GtGemStoneSession >> commitTransactionWithErrorChecking [
 { #category : #actions }
 GtGemStoneSession >> connect [
 	"Connect to GemStone and establish a RSR session"
-	| session |
 
+	| session |
 	(connection isNotNil and: [ connection isOpen ]) ifTrue: [ ^ self ].
 
-	self resetSessionData.
-
-	"The GCI session is established as part of creating the RSR session and then discarded"
+	self resetSessionData.	"The GCI session is established as part of creating the RSR session and then discarded"
 	session := connector newSession.
-	sessionParameters := session sessionParameters.
+	[ sessionParameters := session sessionParameters.
 	sessionNrsString := sessionParameters gemResource asNrsString.
-
 	connection := connector connectionForSession: session.
-	self startConnectionRecord.
+	self startConnectionRecord ]
+		ifCurtailed: [ [ session logoutNbNoError ] on: Error do: [ :error |  ] ].
 	session logoutNbNoError.
 	session := nil.
 	evaluator := GtRsrEvaluatorServiceClient new
-		registerWith: connection;
-		gtSession: self;
-		yourself.
+			registerWith: connection;
+			gtSession: self;
+			yourself.
 	self subscribeToConnection.
 	self runPostConnectActions.
 	self retrieveGemDetails.
 	self cleanupAsyncExecutionsOnConnect.
 
-	registry ifNotNil:[ registry addSession: self ].
+	registry ifNotNil: [ registry addSession: self ].
 
-	self announce: (GtGemStoneSessionConnectedAnnouncement session: self).
-
+	self announce: (GtGemStoneSessionConnectedAnnouncement session: self)
 ]
 
 { #category : #actions }

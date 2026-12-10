@@ -258,14 +258,39 @@ GtGemStoneGciConnector >> password: anObject [
 ]
 
 { #category : #private }
+GtGemStoneGciConnector >> rsrListenerSelectionSource [
+	^ '[ :portRange :newAcceptor |
+		| acceptor |
+		portRange
+			detect: [ :port |
+				| listening |
+				acceptor := newAcceptor value: port.
+				listening := false.
+				[ [ acceptor ensureListening.
+					listening := true ]
+					on: RsrInvalidBind, SocketError
+					do: [ :error |
+						((error isKindOf: RsrInvalidBind) or: [
+							error number = 2362 and: [
+								(error gsArguments at: 2 ifAbsent: [ nil ]) == #AddressInUse ] ])
+							ifFalse: [ error pass ] ] ]
+					ensure: [ listening ifFalse: [ acceptor cancelWaitForConnection ] ].
+				listening ]
+			ifNone: [ RsrInvalidBind signal:
+				''Cannot bind to any port in range '' , portRange printString ].
+		acceptor ]'
+]
+
+{ #category : #private }
 GtGemStoneGciConnector >> setupRsrConnection: gsSession [
 	<return: #RsrConnection>
 	| detailBytes initiator thePort token |
-
-	detailBytes := gsSession executeStringAndFetchResultByteArray:
-		'| acceptor port detailBytes |
-		acceptor := RsrGciAcceptConnection portRange: (10800 to: 10805).
-		acceptor ensureListening.
+	detailBytes := gsSession
+			executeStringAndFetchResultByteArray: '| acceptor port detailBytes |
+		acceptor := ' , self rsrListenerSelectionSource
+					, '
+			value: (10800 to: 10805)
+			value: [ :portToTry | RsrGciAcceptConnection port: portToTry ].
 		SessionTemps current
 			at: #PendingConnectionAcceptor
 			put: acceptor.
@@ -278,7 +303,8 @@ GtGemStoneGciConnector >> setupRsrConnection: gsSession [
 			with: acceptor token bytes.
 		detailBytes'
 			maxResultSize: 1024.
-	gsSession executeStringAndDetachNb: '| connection resolverClass |
+	gsSession
+		executeStringAndDetachNb: '| connection resolverClass |
 		connection := (SessionTemps current at: #PendingConnectionAcceptor) waitForConnection.
 		SessionTemps current removeKey: #PendingConnectionAcceptor.
 		"UNCOMMENT THESE LINES TO ADD TRACING TO RSR"
@@ -292,7 +318,10 @@ GtGemStoneGciConnector >> setupRsrConnection: gsSession [
 		connection waitUntilClose.'.
 	thePort := detailBytes unsignedShortAt: 1 bigEndian: true.
 	token := RsrToken bytes: (detailBytes copyFrom: 3 to: 18).
-	initiator := RsrGciInitiateConnection host: host port: thePort token: token.
+	initiator := RsrGciInitiateConnection
+			host: host
+			port: thePort
+			token: token.
 	^ initiator connect
 ]
 
