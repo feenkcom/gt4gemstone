@@ -211,7 +211,8 @@ GtGemStoneExampleRunner >> select [
 							GtJsonModelExamples.
 							GtJsonShapeComparisonExamples.
 							GtLSynchronousFutureExamples.
-							GtLSerializedObjectValueExamples}.
+							GtLSerializedObjectValueExamples.
+							GtGsClassMigrationExamples}.
 				exampleClasses
 					do: [ :each | 
 						(GtExampleGroup withAll: each gtExamplesFactory gtExamplesAllContained) examples
