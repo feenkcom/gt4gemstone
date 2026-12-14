@@ -1,0 +1,29 @@
+! Rebuild subclasses that still inherit from an old class version.
+!
+! Defining a new version of a class leaves its existing subclasses attached
+! to the old version.  This script rebuilds every such stale class in the
+! session's symbol list under the current version of its superclass, with
+! GtGsClassMigration (see its class comment for the details).  Instances
+! are NOT migrated.
+!
+! Set GT_REBUILD_SOURCE to the path of a .gs topaz file to limit the rebuild
+! to stale classes descending from an old version of a class that the file
+! defines.  Unset or empty, every stale class in the symbol list is rebuilt.
+! Set GT_REBUILD_DRY_RUN=true to only report what would be rebuilt.  The
+! variables are read and the file is opened by the gem (topaz runs linked,
+! inputRelease.sh uses -l), so a relative path resolves against the gem's
+! working directory.
+!
+! Does not commit; the caller commits.  Signals an Error if the source file
+! cannot be read, if any class could not be rebuilt or any method failed to
+! compile, so that topaz's errorCount reports it.  Requires gt4gemstone.gs
+! to be loaded; does not need GT.gs.
+
+run
+| migrationClass |
+migrationClass := GsCurrentSession currentSession symbolList
+	objectNamed: #GtGsClassMigration.
+migrationClass ifNil: [
+	Error signal: 'rebuildStaleSubclasses: GtGsClassMigration is not loaded, load gt4gemstone.gs first' ].
+migrationClass runFromEnvironment logLines asArray
+%

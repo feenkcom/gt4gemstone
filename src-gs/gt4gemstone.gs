@@ -928,6 +928,58 @@ removeallclassmethods GtGemStoneTranscriptHandler
 
 doit
 (Object
+	subclass: 'GtGsClassMigration'
+	instVarNames: #(symbolList sourcePath sourceString classNameScope packageNameScope repositoryScope scopeNames scopeDescription definitionCount logBlock logLines organizer hierarchy depths roots classesToRebuild analysisProblems problems failures rebuilt isDryRun hasRun finishedRebuiltCount finishedProblemCount)
+	classVars: #()
+	classInstVars: #()
+	poolDictionaries: #()
+	inDictionary: Globals
+	options: #( #logCreation )
+)
+		category: 'GToolkit-GemStone';
+		comment: 'I rebuild the subclasses that still inherit from an old version of a class, in the stone only.
+
+Redefining a GemStone class creates a new class version, and its existing subclasses stay attached to the old version. I walk a single ClassOrganizer hierarchy of my symbol list from the old versions and collect every current class below them (see #classesToRebuild), then rebuild each once, superclasses first, under the current version of its superclass (see #migrate). Each rebuilt class keeps its name, dictionary, own instance, class and class-instance variables, pools, options, category, comment and invariance; its methods are recompiled from the previous version and its class-instance variable values are copied. Traits are not carried over and instances are NOT migrated. I do not commit.
+
+My symbol list (#symbolList:, by default the session''s) decides which classes are found and the dictionary that each rebuilt class is defined in. The methods of a rebuilt class are always compiled against System myUserProfile symbolList (by #_compileMethodsFromPreviousClassVersionWithFailedDictionary:), whatever my symbol list. A class reachable only through dictionaries outside my symbol list is neither rebuilt nor reported.
+
+Without a scope, every stale class in my symbol list is rebuilt. A scope limits the rebuild to the classes below an old version of a named class. The names come from #classNames:, #sourceString: or #sourceFile: (the classes that a .gs file defines), #sourcePackages: or #sourceRepositories:. The last scope given replaces the others.
+
+The stone has no package registry, so a package scope holds the classes in my symbol list whose own category equals one of the package names; ''A'' does not include a class of ''A-B'', a class without a category of its own is in no package, and extension methods do not count. This assumes that exported classes carry their untagged package name as category, as both Rowan and GtGemStoneTopazExporter exports do today; a class with a tagged category such as ''Pkg-Tag'' would not match ''Pkg''. #sourceRepositories: takes a Dictionary of repository name -> package names, because the stone cannot resolve repositories: in GT, #packageNamesByRepositoryNamed: answers it from Iceberg and #migrationForRepositoriesNamed:inSession: hands it to a stone.
+
+The analysis (#scopeNames, #roots, #classesToRebuild, #analysisProblems) is computed lazily and has no side effects, so an unrun migration shows what would be rebuilt. Once computed, the analysis of an unrun migration is kept, so classes redefined after that are not reflected until a run or #resetAnalysis. #dryRun only logs what #migrate would rebuild. Either runs once, analyzes afresh from a new ClassOrganizer, and removes the session''s ClassOrganizer cache (#GtGs_ClassOrganizer_Cache) at the start and at the end so that it is recreated with the new class versions. The problems of a run (classes that could not be rebuilt, methods that failed to compile) are logged, and #signalIfProblems signals an Error for them.
+
+#runFromEnvironment runs me as scripts/release/rebuildStaleSubclasses.topaz is configured, through #runSourceFile:dryRun:. I use base GemStone and gt4gemstone.gs (Object>>#instVarNamed: and #instVarNamed:put:), not GT.gs.';
+		immediateInvariant.
+true.
+%
+
+removeallmethods GtGsClassMigration
+removeallclassmethods GtGsClassMigration
+
+doit
+(Object
+	subclass: 'GtGsClassMigrationExamples'
+	instVarNames: #()
+	classVars: #()
+	classInstVars: #()
+	poolDictionaries: #()
+	inDictionary: Globals
+	options: #( #logCreation )
+)
+		category: 'GToolkit-GemStone';
+		comment: 'Examples of GtGsClassMigration. They act on GemStone classes and run only in the stone; in GT each answers an unrun migration.
+
+Each example defines its classes in a new SymbolDictionary that is not in the session''s symbol list, and gives the migration a symbol list of that dictionary (and Globals), so the session''s classes are not rebuilt. The examples still create new class versions, which are left to the runner''s abort or to being unreferenced, and a run removes the session''s ClassOrganizer cache.';
+		immediateInvariant.
+true.
+%
+
+removeallmethods GtGsClassMigrationExamples
+removeallclassmethods GtGsClassMigrationExamples
+
+doit
+(Object
 	subclass: 'GtGsRelease'
 	instVarNames: #(versionString)
 	classVars: #()
@@ -7184,21 +7236,6 @@ ext_NeoJSONObjectTests_testFindPaths
 
 category: 'extensions'
 classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_add_
-	^ GtGemStoneExtensionMethod new
-		selector: #add:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'add: anAssociation
-	<gtGsExtension>
-	^ super add: ((self normalizedJsonKey: anAssociation key) -> anAssociation value)'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
 ext_NeoJSONObject_asOrderedDictionary
 	^ GtGemStoneExtensionMethod new
 		selector: #asOrderedDictionary;
@@ -7214,127 +7251,6 @@ ext_NeoJSONObject_asOrderedDictionary
 	result := OrderedDictionary new.
 	self keysAndValuesDo: [ :key :value | result at: key put: value ].
 	^ result'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_associationAt_
-	^ GtGemStoneExtensionMethod new
-		selector: #associationAt:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'associationAt: aKey
-	<gtGsExtension>
-	^ super associationAt: (self normalizedJsonKey: aKey)'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_associationAt_ifAbsent_
-	^ GtGemStoneExtensionMethod new
-		selector: #associationAt:ifAbsent:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'associationAt: aKey ifAbsent: aBlock
-	<gtGsExtension>
-	^ super associationAt: (self normalizedJsonKey: aKey) ifAbsent: aBlock'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_associationAt_ifPresent_
-	^ GtGemStoneExtensionMethod new
-		selector: #associationAt:ifPresent:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'associationAt: aKey ifPresent: aBlock
-	<gtGsExtension>
-	^ super associationAt: (self normalizedJsonKey: aKey) ifPresent: aBlock'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_associationAt_ifPresent_ifAbsent_
-	^ GtGemStoneExtensionMethod new
-		selector: #associationAt:ifPresent:ifAbsent:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'associationAt: aKey ifPresent: aPresentBlock ifAbsent: anAbsentBlock
-	<gtGsExtension>
-	self associationAt: aKey ifPresent: [ :association | ^ aPresentBlock cull: association ].
-	^ anAbsentBlock value'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_at_ifAbsent_
-	^ GtGemStoneExtensionMethod new
-		selector: #at:ifAbsent:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'at: aKey ifAbsent: aBlock
-	<gtGsExtension>
-	^ super at: (self normalizedJsonKey: aKey) ifAbsent: aBlock'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_at_ifPresent_
-	^ GtGemStoneExtensionMethod new
-		selector: #at:ifPresent:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'at: aKey ifPresent: aBlock
-	<gtGsExtension>
-	^ super at: (self normalizedJsonKey: aKey) ifPresent: aBlock'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_at_ifPresent_ifAbsent_
-	^ GtGemStoneExtensionMethod new
-		selector: #at:ifPresent:ifAbsent:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'at: aKey ifPresent: aPresentBlock ifAbsent: anAbsentBlock
-	<gtGsExtension>
-	^ super at: (self normalizedJsonKey: aKey) ifPresent: aPresentBlock ifAbsent: anAbsentBlock'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_at_put_
-	^ GtGemStoneExtensionMethod new
-		selector: #at:put:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'at: aKey put: aValue
-	<gtGsExtension>
-	^ super at: (self normalizedJsonKey: aKey) put: aValue'
 %
 
 category: 'extensions'
@@ -7357,112 +7273,6 @@ ext_NeoJSONObject_class_fromStream_
 			propertyNamesAsSymbols: false;
 			next
 '
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_includesAssociation_
-	^ GtGemStoneExtensionMethod new
-		selector: #includesAssociation:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'includesAssociation: anAssociation
-	<gtGsExtension>
-	^ super includesAssociation: ((self normalizedJsonKey: anAssociation key) -> anAssociation value)'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_includesKey_
-	^ GtGemStoneExtensionMethod new
-		selector: #includesKey:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'includesKey: aKey
-	<gtGsExtension>
-	^ super includesKey: (self normalizedJsonKey: aKey)'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_indexOfKey_ifAbsent_
-	^ GtGemStoneExtensionMethod new
-		selector: #indexOfKey:ifAbsent:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'indexOfKey: aKey ifAbsent: aBlock
-	<gtGsExtension>
-	^ super indexOfKey: (self normalizedJsonKey: aKey) ifAbsent: aBlock'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_normalizedJsonKey_
-	^ GtGemStoneExtensionMethod new
-		selector: #normalizedJsonKey:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'normalizedJsonKey: aKey
-	<gtGsExtension>
-	"JSON property names use strings; leave other key types unchanged."
-	^ aKey isSymbol ifTrue: [ aKey asString ] ifFalse: [ aKey ]'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_removeKey_
-	^ GtGemStoneExtensionMethod new
-		selector: #removeKey:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'removeKey: aKey
-	<gtGsExtension>
-	^ super removeKey: (self normalizedJsonKey: aKey)'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_removeKey_ifAbsent_
-	^ GtGemStoneExtensionMethod new
-		selector: #removeKey:ifAbsent:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'removeKey: aKey ifAbsent: aBlock
-	<gtGsExtension>
-	^ super removeKey: (self normalizedJsonKey: aKey) ifAbsent: aBlock'
-%
-
-category: 'extensions'
-classmethod: GtGemStoneExtensionMethods
-ext_NeoJSONObject_replaceKey_with_
-	^ GtGemStoneExtensionMethod new
-		selector: #replaceKey:with:;
-		protocol: #'gt-extension';
-		meta: false;
-		gtVersions: nil;
-		className: #NeoJSONObject;
-		hash: #new;
-		source: 'replaceKey: aKey with: otherKey
-	<gtGsExtension>
-	^ super replaceKey: (self normalizedJsonKey: aKey) with: (self normalizedJsonKey: otherKey)'
 %
 
 category: 'extensions'
@@ -13764,6 +13574,2427 @@ category: 'accessing'
 classmethod: GtGemStoneTranscriptHandler
 transcriptInstanceKeyName
 	^#GT_TRANSCRIPT_CLASS_NAME
+%
+
+! Class implementation for 'GtGsClassMigration'
+
+!		Class methods for 'GtGsClassMigration'
+
+category: 'running'
+classmethod: GtGsClassMigration
+runFromEnvironment
+	"Run as scripts/release/rebuildStaleSubclasses.topaz is configured, from the gem's environment: GT_REBUILD_SOURCE names a .gs file that limits the scope (unset or empty: unscoped), GT_REBUILD_DRY_RUN=true only reports. Signal an Error if there are problems."
+
+	| sourcePath |
+	sourcePath := System gemEnvironmentVariable: 'GT_REBUILD_SOURCE'.
+	(sourcePath notNil and: [ sourcePath isEmpty ]) ifTrue: [ sourcePath := nil ].
+	^ self
+		runSourceFile: sourcePath
+		dryRun: (System gemEnvironmentVariable: 'GT_REBUILD_DRY_RUN') = 'true'
+%
+
+category: 'running'
+classmethod: GtGsClassMigration
+runSourceFile: aPathStringOrNil dryRun: aBoolean
+	"Run a new migration of the session's symbol list, scoped by the .gs file at aPathStringOrNil, or unscoped if it is nil, and signal an Error if there are problems."
+
+	^ self new runSourceFile: aPathStringOrNil dryRun: aBoolean
+%
+
+!		Instance methods for 'GtGsClassMigration'
+
+category: 'private - views'
+method: GtGsClassMigration
+analysisItems: aBlock
+	"Answer no items if the analysis signals an Error, such as for an unreadable source file: the Problems view shows the error."
+
+	^ aBlock on: Error do: [ :error | #() ]
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+analysisProblems
+	"Answer the problems found while collecting the classes to rebuild. A run adds them to its problems."
+
+	classesToRebuild ifNil: [ self classesToRebuild ].
+	^ analysisProblems
+%
+
+category: 'private - running'
+method: GtGsClassMigration
+beginRun: aBoolean
+	self hasRun
+		ifTrue: [ Error signal: 'GtGsClassMigration: a migration runs only once' ].
+	hasRun := true.
+	isDryRun := aBoolean
+%
+
+category: 'private - rebuilding'
+method: GtGsClassMigration
+checkNothingLeftStale
+	self classesToRebuild
+		do: [ :each | 
+			| current |
+			current := each classHistory last.
+			current superclass classHistory last ~~ current superclass
+				ifTrue: [ self problems add: each name , ': still stale after the rebuild' ] ]
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+childrenOf: aClass
+	^ self
+		sortByName: ((self hierarchy at: aClass otherwise: #())
+				select: [ :each | each isBehavior and: [ each isMeta not ] ])
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+classesToRebuild
+	"Answer the stale classes in the order in which they are rebuilt, superclasses first."
+
+	^ classesToRebuild ifNil: [ classesToRebuild := self computeClassesToRebuild ]
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+classNames: aCollection
+	self
+		signalIfString: aCollection
+		in: 'classNames:'
+		expecting: 'a collection of class names'.
+	self clearScope.
+	classNameScope := IdentitySet
+			withAll: (aCollection collect: [ :each | each asSymbol ]).
+	scopeDescription := 'a class name list'.
+	self resetAnalysis
+%
+
+category: 'private - scope'
+method: GtGsClassMigration
+classNamesInPackages: aCollection
+	"Answer the names of the classes in my symbol list whose own category equals one of the package names: 'A' does not include a class of 'A-B'. #category would answer the superclass's category for a class without one. Extension methods do not put a class in a package."
+
+	| packageNames found |
+	packageNames := Set withAll: (aCollection collect: [ :each | each asString ]).
+	found := IdentitySet new.
+	self symbolList
+		do: [ :dictionary | 
+			dictionary
+				do: [ :each | 
+					(each isBehavior
+						and: [ each isMeta not
+								and: [ each _classCategory notNil
+										and: [ packageNames includes: each _classCategory asString ] ] ])
+						ifTrue: [ found add: each name ] ] ].
+	^ found
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+clearClassOrganizerCache
+	SessionTemps current removeKey: #GtGs_ClassOrganizer_Cache ifAbsent: [  ]
+%
+
+category: 'private - scope'
+method: GtGsClassMigration
+clearScope
+	classNameScope := nil.
+	packageNameScope := nil.
+	repositoryScope := nil.
+	sourceString := nil.
+	sourcePath := nil
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+collectRoots
+	| found |
+	found := OrderedCollection new.
+	self hasEmptyScope ifTrue: [ ^ found ].
+	self hierarchy
+		keysDo: [ :each | (self isRoot: each) ifTrue: [ found add: each ] ].
+	^ (self sortByName: found) asOrderedCollection
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+collectStaleClasses
+	"Answer every current class below the roots, whose superclass is an old version or a class that is rebuilt."
+
+	| queue visited collected |
+	collected := OrderedCollection new.
+	queue := OrderedCollection withAll: self roots.
+	visited := IdentitySet withAll: self roots.
+	[ queue notEmpty ]
+		whileTrue: [ (self childrenOf: queue removeFirst)
+				do: [ :each | 
+					(visited includes: each)
+						ifFalse: [ visited add: each.
+							queue add: each.
+							each classHistory last == each
+								ifTrue: [ (self dictionaryOf: each)
+										ifNil: [ analysisProblems add: each name , ': stale but not in the symbol list' ]
+										ifNotNil: [ :dictionary | collected add: each ] ] ] ] ].
+	^ collected
+%
+
+category: 'private - views'
+method: GtGsClassMigration
+compileFailureRows
+	"Answer rows of class name, selector and source."
+
+	| rows |
+	rows := OrderedCollection new.
+	(self failures keys asSortedCollection: [ :a :b | a <= b ])
+		do: [ :className | 
+			(self failures at: className)
+				do: [ :each | 
+					rows
+						add: {className asString.
+								each key asString.
+								each value} ] ].
+	^ rows asArray
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+computeClassesToRebuild
+	analysisProblems := OrderedCollection new.
+	^ self sortForRebuild: self collectStaleClasses
+%
+
+category: 'private - rebuilding'
+method: GtGsClassMigration
+copyClassInstanceVariablesFrom: oldClass to: newClass
+	"Copy the own and inherited class-instance variable values, skipping the slots that every class object has (format, method dictionaries, ...)."
+
+	| builtInClassSlots newClassSlots |
+	builtInClassSlots := Object class allInstVarNames.
+	newClassSlots := newClass class allInstVarNames.
+	oldClass class allInstVarNames
+		do: [ :each | 
+			((builtInClassSlots includes: each) not and: [ newClassSlots includes: each ])
+				ifTrue: [ newClass instVarNamed: each put: (oldClass instVarNamed: each) ] ]
+%
+
+category: 'private - rebuilding'
+method: GtGsClassMigration
+copyDetailsFrom: oldClass to: newClass
+	"Copy only a category of the class's own: #category would answer its superclass's."
+
+	oldClass _classCategory ifNotNil: [ :category | newClass category: category ].
+	(oldClass _extraDictAt: #comment)
+		ifNotNil: [ :comment | newClass comment: comment ].
+	newClass
+		_compileMethodsFromPreviousClassVersionWithFailedDictionary: self failures.
+	newClass class
+		_compileMethodsFromPreviousClassVersionWithFailedDictionary: self failures.
+	self copyClassInstanceVariablesFrom: oldClass to: newClass.
+	oldClass isInvariant ifTrue: [ newClass immediateInvariant ]
+%
+
+category: 'private - rebuilding'
+method: GtGsClassMigration
+defineNewVersionOf: oldClass under: superclass
+	| name dictionary options |
+	name := oldClass name asString.
+	dictionary := self dictionaryOf: oldClass.
+	options := oldClass _optionsArrayForDefinition.
+	oldClass isBytes
+		ifTrue: [ ^ superclass
+				byteSubclass: name
+				classVars: oldClass classVarNames
+				classInstVars: oldClass class instVarNames
+				poolDictionaries: oldClass sharedPools
+				inDictionary: dictionary
+				options: options ].
+	(oldClass isIndexable and: [ superclass isIndexable not ])
+		ifTrue: [ ^ superclass
+				indexableSubclass: name
+				instVarNames: oldClass instVarNames
+				classVars: oldClass classVarNames
+				classInstVars: oldClass class instVarNames
+				poolDictionaries: oldClass sharedPools
+				inDictionary: dictionary
+				options: options ].
+	^ superclass
+		subclass: name
+		instVarNames: oldClass instVarNames
+		classVars: oldClass classVarNames
+		classInstVars: oldClass class instVarNames
+		poolDictionaries: oldClass sharedPools
+		inDictionary: dictionary
+		options: options
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+definitionCount
+	"Answer the number of class definitions found in the source, or nil without a source."
+
+	^ definitionCount
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+depthOf: aClass
+	"Answer the depth in the final hierarchy, following current superclass versions, so that a class that moved to another superclass is still ordered after it."
+
+	depths ifNil: [ depths := IdentityDictionary new ].
+	^ depths
+		at: aClass
+		ifAbsent: [ | superclass depth |
+			superclass := aClass superclass.
+			depth := superclass isNil
+					ifTrue: [ 0 ]
+					ifFalse: [ 1 + (self depthOf: superclass classHistory last) ].
+			depths at: aClass put: depth.
+			depth ]
+%
+
+category: 'private - scope'
+method: GtGsClassMigration
+describeCount: anInteger singular: aSingularString plural: aPluralString
+	^ anInteger printString , ' '
+		, (anInteger = 1 ifTrue: [ aSingularString ] ifFalse: [ aPluralString ])
+%
+
+category: 'private - views'
+method: GtGsClassMigration
+dictionaryNameOf: aClass
+	^ (self dictionaryOf: aClass)
+		ifNil: [ '(not in the symbol list)' ]
+		ifNotNil: [ :dictionary | dictionary name ifNil: [ '(unnamed)' ] ifNotNil: [ :name | name asString ] ]
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+dictionaryOf: aClass
+	^ self symbolList
+		detect: [ :dictionary | (dictionary at: aClass name otherwise: nil) == aClass ]
+		ifNone: [ nil ]
+%
+
+category: 'running'
+method: GtGsClassMigration
+dryRun
+	"Log what migrate would rebuild, without changing any class."
+
+	self run: true
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+failures
+	"Answer the methods that failed to compile: class name -> Array of (selector -> source)."
+
+	^ failures ifNil: [ failures := SymbolKeyValueDictionary new ]
+%
+
+category: 'private - running'
+method: GtGsClassMigration
+finishRun
+	self recordCompileFailures.
+	self problems do: [ :each | self log: 'PROBLEM ' , each ].
+	self log: self summary.
+	finishedRebuiltCount := self rebuiltCount.
+	finishedProblemCount := self problems size
+%
+
+category: 'views'
+method: GtGsClassMigration
+gtViewClassesToRebuildFor: aView
+	<gtView>
+	self gtDo: [ ^ aView empty ] gemstoneDo: [  ].
+	^ aView columnedList
+		title: self planTitle;
+		priority: 1;
+		items: [ self analysisItems: [ self classesToRebuild asArray ] ];
+		column: 'Class' text: [ :each | each name asString ];
+		column: 'Dictionary'
+			text: [ :each | self dictionaryNameOf: each classHistory last ];
+		column: 'Stale superclass'
+			text: [ :each | self versionDescriptionOf: each superclass ];
+		column: 'New superclass'
+			text: [ :each | self versionDescriptionOf: (self newSuperclassOf: each) ];
+		column: 'Depth'
+			text: [ :each | (self depthOf: each) printString ]
+			width: 60
+%
+
+category: 'views'
+method: GtGsClassMigration
+gtViewCompileFailuresFor: aView
+	<gtView>
+	(failures isNil or: [ failures isEmpty ]) ifTrue: [ ^ aView empty ].
+	^ aView columnedList
+		title: 'Compile failures';
+		priority: 4;
+		items: [ self compileFailureRows ];
+		column: 'Class' text: [ :each | each first ];
+		column: 'Selector' text: [ :each | each second ];
+		send: [ :each | each third ]
+%
+
+category: 'views'
+method: GtGsClassMigration
+gtViewLogFor: aView
+	<gtView>
+	self logLines isEmpty ifTrue: [ ^ aView empty ].
+	^ aView list
+		title: 'Log';
+		priority: 7;
+		items: [ self logLines asArray ];
+		itemText: [ :each | each ]
+%
+
+category: 'views'
+method: GtGsClassMigration
+gtViewProblemsFor: aView
+	<gtView>
+	self gtDo: [ ^ aView empty ] gemstoneDo: [  ].
+	^ aView list
+		title: (self hasRun ifTrue: [ 'Problems' ] ifFalse: [ 'Analysis problems' ]);
+		priority: 3;
+		items: [ | found |
+			found := self viewProblems.
+			found isEmpty ifTrue: [ #('No problems') ] ifFalse: [ found asArray ] ];
+		itemText: [ :each | each asString ]
+%
+
+category: 'views'
+method: GtGsClassMigration
+gtViewRebuiltFor: aView
+	<gtView>
+	self rebuilt isEmpty ifTrue: [ ^ aView empty ].
+	^ aView columnedList
+		title: 'Rebuilt';
+		priority: 0;
+		items: [ self rebuilt asArray ];
+		column: 'Old version' text: [ :each | self versionDescriptionOf: each key ];
+		column: 'New version' text: [ :each | self versionDescriptionOf: each value ];
+		column: 'New superclass'
+			text: [ :each | self versionDescriptionOf: each value superclass ];
+		send: [ :each | each value ]
+%
+
+category: 'views'
+method: GtGsClassMigration
+gtViewRootsFor: aView
+	<gtView>
+	self gtDo: [ ^ aView empty ] gemstoneDo: [  ].
+	^ aView columnedList
+		title: 'Roots';
+		priority: 6;
+		items: [ self analysisItems: [ self roots asArray ] ];
+		column: 'Old version' text: [ :each | self versionDescriptionOf: each ];
+		column: 'Current version'
+			text: [ :each | self versionDescriptionOf: each classHistory last ];
+		column: 'Direct subclasses'
+			text: [ :each | (self childrenOf: each) size printString ]
+			width: 120
+%
+
+category: 'views'
+method: GtGsClassMigration
+gtViewScopeFor: aView
+	<gtView>
+	self gtDo: [ ^ aView empty ] gemstoneDo: [  ].
+	^ aView columnedList
+		title: 'Scope';
+		priority: 5;
+		items: [ self analysisItems: [ self scopeRows ] ];
+		column: 'Name'
+			text: [ :each | each first ]
+			width: 200;
+		column: 'Value' text: [ :each | each second ];
+		send: [ :each | each third ]
+%
+
+category: 'testing'
+method: GtGsClassMigration
+hasEmptyScope
+	^ self scopeNames notNil and: [ self scopeNames isEmpty ]
+%
+
+category: 'testing'
+method: GtGsClassMigration
+hasFinished
+	"A run that signals an Error, such as for an unreadable source file, has run but not finished."
+
+	^ finishedProblemCount notNil
+%
+
+category: 'testing'
+method: GtGsClassMigration
+hasProblems
+	^ self problems notEmpty
+%
+
+category: 'testing'
+method: GtGsClassMigration
+hasRun
+	^ hasRun == true
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+hierarchy
+	"Also holds the old superclass versions that still have subclasses."
+
+	^ hierarchy ifNil: [ hierarchy := self organizer hierarchy ]
+%
+
+category: 'testing'
+method: GtGsClassMigration
+isDryRun
+	^ isDryRun == true
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+isRoot: anObject
+	^ anObject isBehavior
+		and: [ anObject isMeta not
+				and: [ anObject classHistory last ~~ anObject
+						and: [ self scopeNames isNil or: [ self scopeNames includes: anObject name ] ] ] ]
+%
+
+category: 'private - logging'
+method: GtGsClassMigration
+log: aString
+	self logLines add: aString.
+	self logBlock value: aString
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+logBlock
+	^ logBlock
+		ifNil: [ logBlock := [ :aString | GsFile gciLogServer: self logPrefix , aString ] ]
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+logBlock: aOneArgumentBlock
+	logBlock := aOneArgumentBlock
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+logLines
+	^ logLines ifNil: [ logLines := OrderedCollection new ]
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+logPrefix
+	^ '[rebuildStaleSubclasses] '
+%
+
+category: 'private - running'
+method: GtGsClassMigration
+logRebuildPlan
+	self classesToRebuild
+		do: [ :each | 
+			self
+				log: 'would rebuild ' , each name , ' under ' , (self newSuperclassOf: each) name ]
+%
+
+category: 'private - logging'
+method: GtGsClassMigration
+logScope
+	self scopeNames
+		ifNil: [ ^ self log: 'scope: every stale class in the symbol list' ].
+	self scopeNames isEmpty
+		ifTrue: [ ^ self
+				log: ((packageNameScope notNil or: [ repositoryScope notNil ])
+						ifTrue: [ 'scope: no classes in ' ]
+						ifFalse: [ definitionCount
+								ifNil: [ 'scope: no class names in ' ]
+								ifNotNil: [ 'scope: no classes defined in ' ] ]) , scopeDescription
+						, ', nothing to rebuild' ].
+	self
+		log: 'scope: ' , self scopeNameCount
+				, (definitionCount
+						ifNil: [ '' ]
+						ifNotNil: [ ' (' , definitionCount printString , ' definitions)' ])
+				, ' from ' , scopeDescription
+%
+
+category: 'running'
+method: GtGsClassMigration
+migrate
+	self run: false
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+newSuperclassOf: aClass
+	^ aClass superclass classHistory last
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+organizer
+	"Built for my symbol list, as ClassOrganizer new does for the session's, not taken from the session cache, which may predate the class definitions."
+
+	^ organizer
+		ifNil: [ organizer := ClassOrganizer
+					_newWithRoot: Object
+					symbolList: self symbolList
+					env: 0 ]
+%
+
+category: 'private - scope'
+method: GtGsClassMigration
+parseSource: aString
+	"Collect the names of the classes that aString defines, the equivalent of the regex [A-Za-z]*[sS]ubclass: '([^']+)'. A hit inside method source only widens the scope."
+
+	| pattern index |
+	scopeNames := IdentitySet new.
+	definitionCount := 0.
+	pattern := 'ubclass: '''.
+	index := aString findString: pattern startingAt: 1.
+	[ index > 0 ]
+		whileTrue: [ | start end |
+			start := index + pattern size.
+			(index > 1
+				and: [ ((aString at: index - 1) == $s or: [ (aString at: index - 1) == $S ])
+						and: [ (end := aString indexOf: $' startingAt: start) > start ] ])
+				ifTrue: [ definitionCount := definitionCount + 1.
+					scopeNames add: (aString copyFrom: start to: end - 1) asSymbol ].
+			index := aString findString: pattern startingAt: start ]
+%
+
+category: 'private - views'
+method: GtGsClassMigration
+planTitle
+	self hasRun ifFalse: [ ^ 'To rebuild' ].
+	^ self isDryRun ifTrue: [ 'Would rebuild' ] ifFalse: [ 'Rebuild plan' ]
+%
+
+category: 'printing'
+method: GtGsClassMigration
+printOn: aStream
+	super printOn: aStream.
+	aStream
+		nextPutAll: ' (';
+		nextPutAll: (scopeDescription ifNil: [ 'whole symbol list' ]);
+		nextPutAll: ', ';
+		nextPutAll: self stateDescription;
+		nextPut: $)
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+problems
+	^ problems ifNil: [ problems := OrderedCollection new ]
+%
+
+category: 'private - scope'
+method: GtGsClassMigration
+readSourceFile
+	| file source |
+	file := GsFile openReadOnServer: sourcePath.
+	file
+		ifNil: [ Error signal: 'rebuildStaleSubclasses: cannot open ' , sourcePath ].
+	[ source := file contents ] ensure: [ file close ].
+	source
+		ifNil: [ Error signal: 'rebuildStaleSubclasses: cannot read ' , sourcePath ].
+	^ source
+%
+
+category: 'private - rebuilding'
+method: GtGsClassMigration
+rebuild: oldClass
+	| superclass newClass |
+	superclass := self newSuperclassOf: oldClass.
+	newClass := self defineNewVersionOf: oldClass under: superclass.
+	newClass == oldClass
+		ifTrue: [ self problems
+				add: oldClass name asString , ': redefinition answered the existing class'.
+			^ newClass ].
+	self copyDetailsFrom: oldClass to: newClass.
+	newClass superclass == superclass
+		ifFalse: [ self problems
+				add: oldClass name asString , ': new version has the wrong superclass' ].
+	self rebuilt add: oldClass -> newClass.
+	^ newClass
+%
+
+category: 'private - rebuilding'
+method: GtGsClassMigration
+rebuildAll
+	self classesToRebuild
+		do: [ :each | self rebuildUnlessSuperclassUnchanged: each ].
+	self checkNothingLeftStale
+%
+
+category: 'private - rebuilding'
+method: GtGsClassMigration
+rebuildUnlessSuperclassUnchanged: aClass
+	"aClass is still under the current version of its superclass only when an ancestor could not be rebuilt (a problem)."
+
+	| superclass |
+	superclass := self newSuperclassOf: aClass.
+	aClass superclass == superclass
+		ifTrue: [ ^ self
+				log: 'not rebuilding ' , aClass name , ': ' , superclass name , ' was not rebuilt' ].
+	self
+		log: 'rebuilding ' , aClass name , ' under ' , superclass name , ' version '
+				, superclass classHistory size printString.
+	[ self rebuild: aClass ]
+		on: Error
+		do: [ :ex | 
+			self problems
+				add: aClass name
+						, (aClass classHistory last ~~ aClass
+								ifTrue: [ ': rebuild failed after creating the new version: ' ]
+								ifFalse: [ ': ' ]) , ex messageText asString ]
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+rebuilt
+	"Answer the rebuilt classes as old version -> new version, in rebuild order."
+
+	^ rebuilt ifNil: [ rebuilt := OrderedCollection new ]
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+rebuiltCount
+	^ self isDryRun
+		ifTrue: [ self classesToRebuild size ]
+		ifFalse: [ self rebuilt size ]
+%
+
+category: 'private - rebuilding'
+method: GtGsClassMigration
+recordCompileFailures
+	self failures
+		keysAndValuesDo: [ :className :associations | 
+			associations
+				do: [ :each | self problems add: className , '>>' , each key , ' failed to compile' ] ]
+%
+
+category: 'private - scope'
+method: GtGsClassMigration
+repositoryPackageNames
+	| names |
+	names := Set new.
+	repositoryScope
+		do: [ :each | each do: [ :packageName | names add: packageName asString ] ].
+	^ names
+%
+
+category: 'analysis'
+method: GtGsClassMigration
+resetAnalysis
+	scopeNames := nil.
+	definitionCount := nil.
+	organizer := nil.
+	hierarchy := nil.
+	depths := nil.
+	roots := nil.
+	classesToRebuild := nil.
+	analysisProblems := nil
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+roots
+	"Answer the old class versions in scope that still have subclasses, by name."
+
+	^ roots ifNil: [ roots := self collectRoots ]
+%
+
+category: 'private - running'
+method: GtGsClassMigration
+run: aBoolean
+	"Analyze afresh, from a new ClassOrganizer, and remove the session's ClassOrganizer cache before and after, so that it is recreated with the new class versions."
+
+	self beginRun: aBoolean.
+	[ self clearClassOrganizerCache.
+	self resetAnalysis.
+	self logScope.
+	self problems addAll: self analysisProblems.
+	aBoolean ifTrue: [ self logRebuildPlan ] ifFalse: [ self rebuildAll ] ]
+		ensure: [ self clearClassOrganizerCache ].
+	self finishRun
+%
+
+category: 'running'
+method: GtGsClassMigration
+runSourceFile: aPathStringOrNil dryRun: aBoolean
+	"Run scoped by the .gs file at aPathStringOrNil, or unscoped if it is nil, and signal an Error if there are problems."
+
+	aPathStringOrNil ifNotNil: [ self sourceFile: aPathStringOrNil ].
+	aBoolean ifTrue: [ self dryRun ] ifFalse: [ self migrate ].
+	self signalIfProblems
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+scopeDescription
+	^ scopeDescription
+%
+
+category: 'private - logging'
+method: GtGsClassMigration
+scopeNameCount
+	^ self scopeNames size printString , ' class names'
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+scopeNames
+	"Answer the names of the classes whose old versions bound the rebuild, or nil for the whole symbol list."
+
+	scopeNames ifNotNil: [ ^ scopeNames ].
+	classNameScope ifNotNil: [ ^ scopeNames := classNameScope copy ].
+	packageNameScope
+		ifNotNil: [ ^ scopeNames := self classNamesInPackages: packageNameScope ].
+	repositoryScope
+		ifNotNil: [ ^ scopeNames := self classNamesInPackages: self repositoryPackageNames ].
+	sourceString
+		ifNotNil: [ self parseSource: sourceString.
+			^ scopeNames ].
+	sourcePath
+		ifNotNil: [ self parseSource: self readSourceFile.
+			^ scopeNames ].
+	^ nil
+%
+
+category: 'private - views'
+method: GtGsClassMigration
+scopeObject
+	^ {sourceString.
+		classNameScope.
+		packageNameScope.
+		repositoryScope.
+		sourcePath} detect: [ :each | each notNil ] ifNone: [ nil ]
+%
+
+category: 'private - views'
+method: GtGsClassMigration
+scopeRows
+	"Answer rows of label, text and the object to inspect."
+
+	| rows |
+	self scopeNames
+		ifNil: [ ^ {{'Scope'.
+					'every stale class in the symbol list'.
+					self symbolList}} ].
+	rows := OrderedCollection new.
+	rows
+		add: {'Scope'.
+				scopeDescription.
+				self scopeObject}.
+	definitionCount
+		ifNotNil: [ rows
+				add: {'Definitions'.
+						definitionCount printString.
+						definitionCount} ].
+	(self scopeNames asSortedCollection: [ :a :b | a <= b ])
+		do: [ :each | 
+			rows
+				add: {each asString.
+						self scopeStatusOf: each.
+						(self symbolList objectNamed: each) ifNil: [ each ]} ].
+	^ rows asArray
+%
+
+category: 'private - views'
+method: GtGsClassMigration
+scopeStatusOf: aName
+	| object |
+	object := self symbolList objectNamed: aName.
+	object ifNil: [ ^ 'not in the symbol list' ].
+	object isBehavior ifFalse: [ ^ 'not a class' ].
+	^ (self roots detect: [ :each | each name = aName ] ifNone: [ nil ]) isNil
+		ifTrue: [ 'current, nothing stale below' ]
+		ifFalse: [ 'root (old version with stale subclasses below)' ]
+%
+
+category: 'running'
+method: GtGsClassMigration
+signalIfProblems
+	self hasProblems
+		ifTrue: [ Error
+				signal: 'rebuildStaleSubclasses: ' , self problems size printString
+						, ' problems, see log' ]
+%
+
+category: 'private - scope'
+method: GtGsClassMigration
+signalIfString: anObject in: aSelectorString expecting: aDescriptionString
+	anObject isString
+		ifTrue: [ Error
+				signal: 'GtGsClassMigration: ' , aSelectorString , ' expects ' , aDescriptionString
+						, ', not a String' ]
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+sortByName: aCollection
+	^ aCollection asSortedCollection: [ :a :b | a name <= b name ]
+%
+
+category: 'private - scope'
+method: GtGsClassMigration
+sortedNames: aCollection
+	^ ((aCollection collect: [ :each | each asString ]) asSet
+		asSortedCollection: [ :a :b | a <= b ]) asArray
+%
+
+category: 'private - collecting'
+method: GtGsClassMigration
+sortForRebuild: aCollection
+	^ (aCollection
+		asSortedCollection: [ :a :b | 
+			| depthA depthB |
+			depthA := self depthOf: a.
+			depthB := self depthOf: b.
+			depthA < depthB or: [ depthA = depthB and: [ a name <= b name ] ] ]) asArray
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+sourceFile: aPathString
+	"The gem opens the file, so a relative path resolves against the gem's working directory."
+
+	self clearScope.
+	sourcePath := aPathString.
+	scopeDescription := aPathString.
+	self resetAnalysis
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+sourcePackages: aCollection
+	"Scope by the classes of the packages named in aCollection. The stone has no package registry: a class belongs to the package that its own category names."
+
+	self
+		signalIfString: aCollection
+		in: 'sourcePackages:'
+		expecting: 'a collection of package names'.
+	self clearScope.
+	packageNameScope := self sortedNames: aCollection.
+	scopeDescription := self
+			describeCount: packageNameScope size
+			singular: 'package'
+			plural: 'packages'.
+	self resetAnalysis
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+sourcePath
+	^ sourcePath
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+sourceRepositories: aDictionary
+	"Scope by the classes of the packages of repositories: aDictionary maps each repository name to its package names. The stone cannot resolve repositories; in GT, #packageNamesByRepositoryNamed: answers such a dictionary."
+
+	| repositories |
+	repositories := Dictionary new.
+	aDictionary
+		keysAndValuesDo: [ :name :packageNames | 
+			self
+				signalIfString: packageNames
+				in: 'sourceRepositories:'
+				expecting: 'collections of package names as values'.
+			repositories at: name asString put: (self sortedNames: packageNames) ].
+	self clearScope.
+	repositoryScope := repositories.
+	scopeDescription := self
+			describeCount: repositories size
+			singular: 'repository'
+			plural: 'repositories'.
+	self resetAnalysis
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+sourceString: aString
+	self clearScope.
+	sourceString := aString.
+	scopeDescription := 'a source string'.
+	self resetAnalysis
+%
+
+category: 'printing'
+method: GtGsClassMigration
+stateDescription
+	"Only use the counts recorded at the end of a run: the analysis can signal an Error."
+
+	self hasRun ifFalse: [ ^ 'unrun' ].
+	self hasFinished
+		ifFalse: [ ^ self isDryRun ifTrue: [ 'dry run failed' ] ifFalse: [ 'migration failed' ] ].
+	^ self isDryRun
+		ifTrue: [ 'dry run, ' , finishedRebuiltCount printString , ' would be rebuilt, '
+				, finishedProblemCount printString , ' problems' ]
+		ifFalse: [ 'migrated, ' , finishedRebuiltCount printString , ' rebuilt, '
+				, finishedProblemCount printString , ' problems' ]
+%
+
+category: 'private - running'
+method: GtGsClassMigration
+summary
+	^ (self isDryRun ifTrue: [ 'dry run, ' ] ifFalse: [ '' ])
+		, self rebuiltCount printString
+		, (self isDryRun
+				ifTrue: [ ' classes would be rebuilt, ' ]
+				ifFalse: [ ' classes rebuilt, ' ]) , self problems size printString
+		, ' problems'
+		, (self scopeNames
+				ifNil: [ ', scope: whole symbol list' ]
+				ifNotNil: [ ', scope: ' , self scopeNameCount , ' from ' , scopeDescription ])
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+symbolList
+	^ symbolList
+		ifNil: [ symbolList := GsCurrentSession currentSession symbolList ]
+%
+
+category: 'accessing'
+method: GtGsClassMigration
+symbolList: aSymbolList
+	symbolList := aSymbolList.
+	self resetAnalysis
+%
+
+category: 'private - views'
+method: GtGsClassMigration
+versionDescriptionOf: aClass
+	^ aClass name asString , ' version '
+		, (aClass classHistory indexOf: aClass) printString , ' of '
+		, aClass classHistory size printString
+%
+
+category: 'private - views'
+method: GtGsClassMigration
+viewProblems
+	"Answer the problems of a finished run. Otherwise answer the problems found so far and those of the analysis, or the message of the Error that stops the analysis."
+
+	| found |
+	found := OrderedCollection new.
+	self hasRun ifTrue: [ found addAll: self problems ].
+	self hasFinished ifTrue: [ ^ found ].
+	[ self analysisProblems
+		do: [ :each | (found includes: each) ifFalse: [ found add: each ] ] ]
+		on: Error
+		do: [ :error | found add: (error messageText ifNil: [ error description ]) ].
+	^ found
+%
+
+! Class implementation for 'GtGsClassMigrationExamples'
+
+!		Instance methods for 'GtGsClassMigrationExamples'
+
+category: 'asserting'
+method: GtGsClassMigrationExamples
+assert: aBoolean
+	^ self
+		gtDo: [ super assert: aBoolean ]
+		gemstoneDo: [ aBoolean ifFalse: [ TestResult failure signal: 'Assertion failed' ] ]
+%
+
+category: 'asserting'
+method: GtGsClassMigrationExamples
+assert: actual equals: expected
+	^ self
+		gtDo: [ super assert: actual equals: expected ]
+		gemstoneDo: [ actual = expected
+				ifFalse: [ TestResult failure
+						signal: actual printString , ' is not equal to ' , expected printString ] ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+cascadeRebuildsEachClassOnce
+	"X1 <- Y <- W1 <- V with X1 and W1 redefined: V is below the old W1, which is below Y, which is below the old X1."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary x1 y w1 v newW1 migration |
+			dictionary := SymbolDictionary new.
+			x1 := self
+					define: 'ExampleX1'
+					superclass: Object
+					in: dictionary.
+			y := self
+					define: 'ExampleY'
+					superclass: x1
+					in: dictionary.
+			w1 := self
+					define: 'ExampleW1'
+					superclass: y
+					in: dictionary.
+			v := self
+					define: 'ExampleV'
+					superclass: w1
+					in: dictionary.
+			self
+				define: 'ExampleX1'
+				superclass: Object
+				instVarNames: #(addedToX1)
+				in: dictionary.
+			newW1 := self
+					define: 'ExampleW1'
+					superclass: y
+					instVarNames: #(addedToW1)
+					in: dictionary.
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleX1 ExampleW1);
+					migrate;
+					yourself.
+			self assert: migration hasProblems not.
+			self
+				assert: migration roots asArray
+				equals: {w1.
+						x1}.
+			self
+				assert: (self oldVersionsOf: migration)
+				equals: {y.
+						newW1.
+						v}.
+			self assert: y classHistory size equals: 2.
+			self assert: w1 classHistory size equals: 3.
+			self assert: v classHistory size equals: 2.
+			self
+				assert: (dictionary at: #ExampleV) superclass == (dictionary at: #ExampleW1).
+			self
+				assert: (dictionary at: #ExampleW1) superclass == (dictionary at: #ExampleY).
+			self
+				assert: (dictionary at: #ExampleY) superclass == (dictionary at: #ExampleX1).
+			self
+				assert: (dictionary at: #ExampleV) allInstVarNames asArray
+				equals: #(addedToX1 addedToW1).
+			migration ]
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+compile: aSourceString in: aBehavior
+	"Compiled with the session's symbol list, as the migration recompiles methods, so the source must not refer to the example classes."
+
+	^ aBehavior
+		compileMethod: aSourceString
+		dictionaries: System myUserProfile symbolList
+		category: 'examples'
+		environmentId: 0
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+define: aName superclass: aClass category: aString in: aDictionary
+	^ (self
+		define: aName
+		superclass: aClass
+		instVarNames: #()
+		in: aDictionary)
+		category: aString;
+		yourself
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+define: aName superclass: aClass in: aDictionary
+	^ self
+		define: aName
+		superclass: aClass
+		instVarNames: #()
+		in: aDictionary
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+define: aName superclass: aClass instVarNames: anArray classInstVarNames: anotherArray in: aDictionary
+	^ aClass
+		subclass: aName
+		instVarNames: anArray
+		classVars: #()
+		classInstVars: anotherArray
+		poolDictionaries: #()
+		inDictionary: aDictionary
+		options: #()
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+define: aName superclass: aClass instVarNames: anArray in: aDictionary
+	^ self
+		define: aName
+		superclass: aClass
+		instVarNames: anArray
+		classInstVarNames: #()
+		in: aDictionary
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+dryRunReportsWhatMigrateRebuilds
+	"A dry run changes no class and reports the classes that a migration then rebuilds, in the same order."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b c d dryRun migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: dictionary.
+			c := self
+					define: 'ExampleC'
+					superclass: b
+					in: dictionary.
+			d := self
+					define: 'ExampleD'
+					superclass: a
+					in: dictionary.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			dryRun := (self migrationFor: dictionary)
+					classNames: #(ExampleA);
+					dryRun;
+					yourself.
+			self assert: dryRun hasRun.
+			self assert: dryRun isDryRun.
+			self assert: dryRun hasProblems not.
+			self assert: dryRun rebuilt isEmpty.
+			self assert: dryRun rebuiltCount equals: 3.
+			self
+				assert: dryRun classesToRebuild
+				equals: {b.
+						d.
+						c}.
+			self
+				assert: ({b.
+						c.
+						d} collect: [ :each | each classHistory size ])
+				equals: #(1 1 1).
+			self assert: (dictionary at: #ExampleB) == b.
+			self assert: b superclass == a.
+			self
+				assert: dryRun logLines asArray
+				equals: #('scope: 1 class names from a class name list' 'would rebuild ExampleB under ExampleA' 'would rebuild ExampleD under ExampleA' 'would rebuild ExampleC under ExampleB' 'dry run, 3 classes would be rebuilt, 0 problems, scope: 1 class names from a class name list').
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleA);
+					migrate;
+					yourself.
+			self assert: migration isDryRun not.
+			self assert: (self oldVersionsOf: migration) equals: dryRun classesToRebuild.
+			dryRun ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+failingRebuildRecordsProblem
+	"The new A defines the instance variable that B defines, so B cannot be rebuilt, and C, below B, is not rebuilt."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b c migration messageText |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					instVarNames: #(shared)
+					in: dictionary.
+			c := self
+					define: 'ExampleC'
+					superclass: b
+					in: dictionary.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(shared)
+				in: dictionary.
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleA);
+					migrate;
+					yourself.
+			self
+				assert: migration classesToRebuild
+				equals: {b.
+						c}.
+			self assert: migration rebuilt isEmpty.
+			self assert: (dictionary at: #ExampleB) == b.
+			self assert: b classHistory size equals: 1.
+			self assert: migration problems size equals: 2.
+			self assert: (migration problems first beginsWith: 'ExampleB: ').
+			self
+				assert: (migration problems first
+						findString: 'after creating the new version'
+						startingAt: 1)
+				equals: 0.
+			self
+				assert: migration problems last asString
+				equals: 'ExampleB: still stale after the rebuild'.
+			self
+				assert: (migration logLines
+						includes: 'not rebuilding ExampleC: ExampleB was not rebuilt').
+			self
+				assert: migration logLines last
+				equals: '0 classes rebuilt, 2 problems, scope: 1 class names from a class name list'.
+			messageText := [ migration signalIfProblems.
+				nil ] on: Error do: [ :ex | ex messageText ].
+			self
+				assert: messageText asString
+				equals: 'rebuildStaleSubclasses: 2 problems, see log'.
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+failureAfterCreatingTheNewVersionIsAProblem
+	"B's comment is not a String, so copying it to the new version of B fails; C is rebuilt under that new version."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b c migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: dictionary.
+			c := self
+					define: 'ExampleC'
+					superclass: b
+					in: dictionary.
+			b _extraDictAt: #comment put: 42.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleA);
+					migrate;
+					yourself.
+			self assert: migration problems size equals: 1.
+			self
+				assert: (migration problems first
+						beginsWith: 'ExampleB: rebuild failed after creating the new version: ').
+			self assert: (dictionary at: #ExampleB) ~~ b.
+			self assert: (self oldVersionsOf: migration) equals: {c}.
+			self
+				assert: (dictionary at: #ExampleC) superclass == (dictionary at: #ExampleB).
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+indexableAndByteSubclassesKeepTheirFormat
+	"A new class-instance variable makes a new version of A without instance variables, which byte classes cannot have."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a newA migration newBytes newIndexable |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			a
+				byteSubclass: 'ExampleBytes'
+				classVars: #()
+				classInstVars: #()
+				poolDictionaries: #()
+				inDictionary: dictionary
+				options: #().
+			a
+				indexableSubclass: 'ExampleIndexable'
+				instVarNames: #(value)
+				classVars: #()
+				classInstVars: #()
+				poolDictionaries: #()
+				inDictionary: dictionary
+				options: #().
+			newA := self
+					define: 'ExampleA'
+					superclass: Object
+					instVarNames: #()
+					classInstVarNames: #(added)
+					in: dictionary.
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleA);
+					migrate;
+					yourself.
+			self assert: migration hasProblems not.
+			self assert: migration rebuilt size equals: 2.
+			newBytes := dictionary at: #ExampleBytes.
+			newIndexable := dictionary at: #ExampleIndexable.
+			self assert: newBytes superclass == newA.
+			self assert: newBytes isBytes.
+			self assert: (newBytes new: 2) size equals: 2.
+			self assert: newIndexable superclass == newA.
+			self assert: newIndexable isIndexable.
+			self assert: newIndexable isBytes not.
+			self assert: newIndexable instVarNames asArray equals: #(value).
+			self assert: (newIndexable new: 3) size equals: 3.
+			migration ]
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+inStone: aBlock
+	"The migration acts on GemStone classes: in GT, answer an unrun migration."
+
+	^ self gtDo: [ GtGsClassMigration new ] gemstoneDo: aBlock
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+lastScopeReplacesTheOthers
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | migration |
+			migration := (self migrationFor: SymbolDictionary new)
+					sourceString: 'Object subclass: ''ParsedA''';
+					yourself.
+			self assert: migration scopeNames asArray equals: #(ParsedA).
+			self assert: migration definitionCount equals: 1.
+			migration classNames: #(ExampleA ExampleB).
+			self
+				assert: migration scopeNames asSortedCollection asArray
+				equals: #(ExampleA ExampleB).
+			self assert: migration definitionCount isNil.
+			self assert: migration scopeDescription equals: 'a class name list'.
+			migration sourceString: 'Object subclass: ''ParsedC'''.
+			self assert: migration scopeNames asArray equals: #(ParsedC).
+			self assert: migration scopeDescription equals: 'a source string'.
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+methodCompileFailureRecordsProblem
+	"The new A no longer defines the instance variable that a method of B reads."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					instVarNames: #(value)
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: dictionary.
+			self compile: 'readValue ^ value' in: b.
+			self compile: 'answer ^ 42' in: b.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				in: dictionary.
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleA);
+					migrate;
+					yourself.
+			self assert: (self oldVersionsOf: migration) equals: {b}.
+			self assert: ((dictionary at: #ExampleB) includesSelector: #answer).
+			self assert: ((dictionary at: #ExampleB) includesSelector: #readValue) not.
+			self
+				assert: (migration problems collect: [ :each | each asString ]) asArray
+				equals: #('ExampleB>>readValue failed to compile').
+			self
+				assert: migration logLines asArray
+				equals: #('scope: 1 class names from a class name list' 'rebuilding ExampleB under ExampleA version 2' 'PROBLEM ExampleB>>readValue failed to compile' '1 classes rebuilt, 1 problems, scope: 1 class names from a class name list').
+			migration ]
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+migrationFor: aDictionary
+	^ self
+		migrationOn: (SymbolList
+				with: aDictionary
+				with: (System myUserProfile symbolList objectNamed: #Globals))
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+migrationOn: aSymbolList
+	^ GtGsClassMigration new
+		symbolList: aSymbolList;
+		logBlock: [ :aString |  ];
+		yourself
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+missingSourceFileSignals
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | migration messageText |
+			migration := (self migrationOn: (SymbolList with: SymbolDictionary new))
+					sourceFile: '/nonexistent-GtGsClassMigrationExamples/source.gs';
+					yourself.
+			messageText := [ migration dryRun.
+				nil ] on: Error do: [ :ex | ex messageText ].
+			self
+				assert: messageText asString
+				equals: 'rebuildStaleSubclasses: cannot open /nonexistent-GtGsClassMigrationExamples/source.gs'.
+			self assert: migration logLines isEmpty.
+			migration ]
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+oldVersionsOf: aMigration
+	^ (aMigration rebuilt collect: [ :each | each key ]) asArray
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+outOfScopeStaleClassLeftAlone
+	"Y is stale below the old X, which is not in scope."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b x y migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: dictionary.
+			x := self
+					define: 'ExampleX'
+					superclass: Object
+					in: dictionary.
+			y := self
+					define: 'ExampleY'
+					superclass: x
+					in: dictionary.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			self
+				define: 'ExampleX'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleA);
+					migrate;
+					yourself.
+			self assert: migration hasProblems not.
+			self assert: migration roots asArray equals: {a}.
+			self assert: (self oldVersionsOf: migration) equals: {b}.
+			self
+				assert: (dictionary at: #ExampleB) superclass == (dictionary at: #ExampleA).
+			self assert: (dictionary at: #ExampleY) == y.
+			self assert: y superclass == x.
+			self assert: x classHistory last ~~ x.
+			migration ]
+%
+
+category: 'examples - scope'
+method: GtGsClassMigrationExamples
+packageScopeIsExactCategories
+	"A package scope holds the classes whose category is one of the package names, not those of a longer category such as ExampleCat-Sub. B is rebuilt because it is below A, whatever its own package."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b x y migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					category: 'ExampleCat'
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					category: 'ExampleOther'
+					in: dictionary.
+			x := self
+					define: 'ExampleX'
+					superclass: Object
+					category: 'ExampleCat-Sub'
+					in: dictionary.
+			y := self
+					define: 'ExampleY'
+					superclass: x
+					category: 'ExampleCat-Sub'
+					in: dictionary.
+			self
+				redefine: 'ExampleA'
+				category: 'ExampleCat'
+				in: dictionary.
+			self
+				redefine: 'ExampleX'
+				category: 'ExampleCat-Sub'
+				in: dictionary.
+			migration := (self migrationFor: dictionary)
+					sourcePackages: #('ExampleCat' 'ExampleUnused');
+					yourself.
+			self assert: migration scopeNames asArray equals: #(ExampleA).
+			self assert: migration scopeDescription equals: '2 packages'.
+			self assert: migration scopeObject equals: #('ExampleCat' 'ExampleUnused').
+			migration migrate.
+			self assert: migration hasProblems not.
+			self assert: (self oldVersionsOf: migration) equals: {b}.
+			self
+				assert: (dictionary at: #ExampleB) category asString
+				equals: 'ExampleOther'.
+			self assert: (dictionary at: #ExampleY) == y.
+			self
+				assert: migration logLines asArray
+				equals: #('scope: 1 class names from 2 packages' 'rebuilding ExampleB under ExampleA version 2' '1 classes rebuilt, 0 problems, scope: 1 class names from 2 packages').
+			migration ]
+%
+
+category: 'examples - scope'
+method: GtGsClassMigrationExamples
+packageScopesReplaceTheOthers
+	"Every scope setter replaces the scope that an earlier one gave. A String where a collection of names is expected is rejected and leaves the scope as it was."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary repositories migration rejected |
+			dictionary := SymbolDictionary new.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				category: 'ExampleCat'
+				in: dictionary.
+			repositories := Dictionary new
+					at: 'example' put: #('ExampleCat');
+					yourself.
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleB);
+					sourcePackages: #('ExampleCat');
+					yourself.
+			self assert: migration scopeNames asArray equals: #(ExampleA).
+			self assert: migration scopeDescription equals: '1 package'.
+			self assert: migration scopeObject equals: #('ExampleCat').
+			rejected := {[ migration sourcePackages: 'ExampleCat' ].
+					[ migration classNames: 'ExampleA' ].
+					[ migration
+						sourceRepositories: (Dictionary new
+								at: 'example' put: 'ExampleCat';
+								yourself) ]}
+					collect: [ :each | 
+						[ each value.
+						nil ] on: Error do: [ :ex | ex messageText asString ] ].
+			self
+				assert: rejected
+				equals: #('GtGsClassMigration: sourcePackages: expects a collection of package names, not a String' 'GtGsClassMigration: classNames: expects a collection of class names, not a String' 'GtGsClassMigration: sourceRepositories: expects collections of package names as values, not a String').
+			self assert: migration scopeObject equals: #('ExampleCat').
+			migration sourceString: 'Object subclass: ''ParsedA'''.
+			self assert: migration scopeNames asArray equals: #(ParsedA).
+			self assert: migration definitionCount equals: 1.
+			migration sourceRepositories: repositories.
+			self assert: migration scopeNames asArray equals: #(ExampleA).
+			self assert: migration definitionCount isNil.
+			self assert: migration scopeDescription equals: '1 repository'.
+			self assert: (migration scopeObject at: 'example') equals: #('ExampleCat').
+			migration sourceFile: '/nonexistent-GtGsClassMigrationExamples/source.gs'.
+			self
+				assert: migration scopeObject
+				equals: '/nonexistent-GtGsClassMigrationExamples/source.gs'.
+			migration classNames: #(ExampleB).
+			self assert: migration scopeNames asArray equals: #(ExampleB).
+			self assert: migration scopeDescription equals: 'a class name list'.
+			migration ]
+%
+
+category: 'examples - scope'
+method: GtGsClassMigrationExamples
+packageScopeUsesTheOwnCategory
+	"A class without a category of its own answers its superclass's category from #category, but it is not in that package, and a rebuild leaves it without one; a Symbol category matches."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a s uncategorized migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					category: 'ExampleCat'
+					in: dictionary.
+			uncategorized := self
+					define: 'ExampleU'
+					superclass: a
+					in: dictionary.
+			s := self
+					define: 'ExampleS'
+					superclass: a
+					category: #ExampleCat
+					in: dictionary.
+			self assert: uncategorized category asString equals: 'ExampleCat'.
+			self assert: uncategorized _classCategory isNil.
+			self
+				redefine: 'ExampleA'
+				category: 'ExampleCat'
+				in: dictionary.
+			migration := (self migrationFor: dictionary)
+					sourcePackages: #('ExampleCat');
+					yourself.
+			self
+				assert: migration scopeNames asSortedCollection asArray
+				equals: #(ExampleA ExampleS).
+			migration migrate.
+			self assert: migration hasProblems not.
+			self
+				assert: (self oldVersionsOf: migration)
+				equals: {s.
+						uncategorized}.
+			self assert: (dictionary at: #ExampleU) _classCategory isNil.
+			self
+				assert: (dictionary at: #ExampleS) _classCategory asString
+				equals: 'ExampleCat'.
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+rebuiltClassKeepsItsDefinition
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b c migration newB newC |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					instVarNames: #(value)
+					classInstVarNames: #(registry)
+					in: dictionary.
+			c := self
+					define: 'ExampleC'
+					superclass: b
+					in: dictionary.
+			b category: 'Example-Category'.
+			b comment: 'An example class'.
+			self compile: 'answer ^ 42' in: b.
+			self compile: 'classAnswer ^ 7' in: b class.
+			b instVarNamed: #registry put: 7.
+			c instVarNamed: #registry put: 8.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleA);
+					migrate;
+					yourself.
+			self assert: migration hasProblems not.
+			newB := dictionary at: #ExampleB.
+			newC := dictionary at: #ExampleC.
+			self assert: newB ~~ b.
+			self assert: newB classHistory == b classHistory.
+			self assert: newB instVarNames asArray equals: #(value).
+			self assert: newB allInstVarNames asArray equals: #(added value).
+			self assert: newB category asString equals: 'Example-Category'.
+			self assert: newB comment asString equals: 'An example class'.
+			self assert: newB new answer equals: 42.
+			self assert: newB classAnswer equals: 7.
+			self assert: (newB instVarNamed: #registry) equals: 7.
+			self assert: (newC instVarNamed: #registry) equals: 8.
+			self assert: newC new answer equals: 42.
+			migration ]
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+redefine: aName category: aString in: aDictionary
+	"Define a new version of the class named aName, with an added instance variable."
+
+	^ (self
+		define: aName
+		superclass: Object
+		instVarNames: #(added)
+		in: aDictionary)
+		category: aString;
+		yourself
+%
+
+category: 'examples - scope'
+method: GtGsClassMigrationExamples
+repositoryScopeUnionsItsPackages
+	"The repositories map to package names, as GtGsClassMigration class>>#packageNamesByRepositoryNamed: answers them in GT; a package named by two repositories counts once. The migration keeps a sorted copy."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b x y z repositories migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					category: 'ExampleCatOne'
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					category: 'ExampleCatOne'
+					in: dictionary.
+			x := self
+					define: 'ExampleX'
+					superclass: Object
+					category: 'ExampleCatTwo'
+					in: dictionary.
+			y := self
+					define: 'ExampleY'
+					superclass: x
+					category: 'ExampleCatTwo'
+					in: dictionary.
+			z := self
+					define: 'ExampleZ'
+					superclass: Object
+					category: 'ExampleCatThree'
+					in: dictionary.
+			self
+				define: 'ExampleW'
+				superclass: z
+				category: 'ExampleCatThree'
+				in: dictionary.
+			self
+				redefine: 'ExampleA'
+				category: 'ExampleCatOne'
+				in: dictionary.
+			self
+				redefine: 'ExampleX'
+				category: 'ExampleCatTwo'
+				in: dictionary.
+			self
+				redefine: 'ExampleZ'
+				category: 'ExampleCatThree'
+				in: dictionary.
+			repositories := Dictionary new
+					at: 'example-one' put: #('ExampleCatOne');
+					at: 'example-two'
+						put: (OrderedCollection with: 'ExampleCatTwo' with: #ExampleCatOne);
+					yourself.
+			migration := (self migrationFor: dictionary)
+					sourceRepositories: repositories;
+					yourself.
+			(repositories at: 'example-two') add: 'ExampleCatThree'.
+			migration dryRun.
+			self
+				assert: migration scopeNames asSortedCollection asArray
+				equals: #(ExampleA ExampleB ExampleX ExampleY).
+			self assert: migration scopeDescription equals: '2 repositories'.
+			self assert: migration scopeObject ~~ repositories.
+			self
+				assert: (migration scopeObject at: 'example-two')
+				equals: #('ExampleCatOne' 'ExampleCatTwo').
+			self assert: migration hasProblems not.
+			self
+				assert: migration classesToRebuild
+				equals: {b.
+						y}.
+			self
+				assert: migration logLines first
+				equals: 'scope: 4 class names from 2 repositories'.
+			migration ]
+%
+
+category: 'examples - running'
+method: GtGsClassMigrationExamples
+runSourceFileScopesTheRun
+	"A source file limits the run to the classes that it defines, as GT_REBUILD_SOURCE does."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b x y migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: dictionary.
+			x := self
+					define: 'ExampleX'
+					superclass: Object
+					in: dictionary.
+			y := self
+					define: 'ExampleY'
+					superclass: x
+					in: dictionary.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			self
+				define: 'ExampleX'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			migration := self migrationFor: dictionary.
+			self
+				withSourceFile: 'Object subclass: ''ExampleA'''
+				do: [ :path | 
+					self assert: (migration runSourceFile: path dryRun: false) == migration.
+					self assert: migration scopeDescription equals: path.
+					self
+						assert: migration logLines first
+						equals: 'scope: 1 class names (1 definitions) from ' , path ].
+			self assert: migration hasFinished.
+			self assert: migration isDryRun not.
+			self assert: migration hasProblems not.
+			self assert: (self oldVersionsOf: migration) equals: {b}.
+			self
+				assert: (dictionary at: #ExampleB) superclass == (dictionary at: #ExampleA).
+			self assert: (dictionary at: #ExampleY) == y.
+			migration ]
+%
+
+category: 'examples - running'
+method: GtGsClassMigrationExamples
+runSourceFileWithoutClasses
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | migration |
+			migration := self migrationFor: SymbolDictionary new.
+			self
+				withSourceFile: 'Object new printString'
+				do: [ :path | migration runSourceFile: path dryRun: false ].
+			self assert: migration hasFinished.
+			self assert: migration scopeNames isEmpty.
+			self assert: migration definitionCount equals: 0.
+			self assert: migration rebuilt isEmpty.
+			self assert: migration hasProblems not.
+			self assert: migration logLines size equals: 2.
+			migration ]
+%
+
+category: 'examples - running'
+method: GtGsClassMigrationExamples
+runWithMissingSourceFileSignals
+	"The run signals before it logs, and the migration still prints and shows the error as a problem."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | migration path messageText |
+			path := '/nonexistent-GtGsClassMigrationExamples/source.gs'.
+			migration := self migrationOn: (SymbolList with: SymbolDictionary new).
+			messageText := [ migration runSourceFile: path dryRun: false.
+				nil ] on: Error do: [ :ex | ex messageText ].
+			self
+				assert: messageText asString
+				equals: 'rebuildStaleSubclasses: cannot open ' , path.
+			self assert: migration hasRun.
+			self assert: migration hasFinished not.
+			self assert: migration logLines isEmpty.
+			self
+				assert: migration printString
+				equals: 'aGtGsClassMigration (' , path , ', migration failed)'.
+			self
+				assert: (migration viewProblems collect: [ :each | each asString ]) asArray
+				equals: {'rebuildStaleSubclasses: cannot open ' , path}.
+			self
+				assert: (migration analysisItems: [ migration classesToRebuild asArray ]) isEmpty.
+			migration ]
+%
+
+category: 'examples - running'
+method: GtGsClassMigrationExamples
+runWithoutSourceFileIsUnscoped
+	"Without a source file the run is unscoped, as with GT_REBUILD_SOURCE unset; this one is a dry run."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: dictionary.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			migration := (self migrationOn: (SymbolList with: dictionary))
+					runSourceFile: nil dryRun: true;
+					yourself.
+			self assert: migration hasFinished.
+			self assert: migration isDryRun.
+			self assert: migration scopeNames isNil.
+			self assert: migration rebuilt isEmpty.
+			self assert: (dictionary at: #ExampleB) == b.
+			self
+				assert: migration logLines asArray
+				equals: #('scope: every stale class in the symbol list' 'would rebuild ExampleB under ExampleA' 'dry run, 1 classes would be rebuilt, 0 problems, scope: whole symbol list').
+			self
+				assert: migration printString
+				equals: 'aGtGsClassMigration (whole symbol list, dry run, 1 would be rebuilt, 0 problems)'.
+			migration ]
+%
+
+category: 'examples - running'
+method: GtGsClassMigrationExamples
+runWithProblemsSignals
+	"The new A defines the instance variable that B defines, so B cannot be rebuilt: the run finishes, then signals."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b migration messageText |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					instVarNames: #(shared)
+					in: dictionary.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(shared)
+				in: dictionary.
+			migration := self migrationOn: (SymbolList with: dictionary).
+			messageText := [ migration runSourceFile: nil dryRun: false.
+				nil ] on: Error do: [ :ex | ex messageText ].
+			self
+				assert: messageText asString
+				equals: 'rebuildStaleSubclasses: 2 problems, see log'.
+			self assert: migration hasFinished.
+			self assert: (dictionary at: #ExampleB) == b.
+			self
+				assert: migration printString
+				equals: 'aGtGsClassMigration (whole symbol list, migrated, 0 rebuilt, 2 problems)'.
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+scopedChainAndSiblingRebuilt
+	"B and its sibling D are below the old A, C below B: each is rebuilt once, superclasses first."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b c d migration newA newB |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: dictionary.
+			c := self
+					define: 'ExampleC'
+					superclass: b
+					in: dictionary.
+			d := self
+					define: 'ExampleD'
+					superclass: a
+					in: dictionary.
+			newA := self
+					define: 'ExampleA'
+					superclass: Object
+					instVarNames: #(added)
+					in: dictionary.
+			migration := (self migrationFor: dictionary)
+					classNames: #(ExampleA);
+					migrate;
+					yourself.
+			self assert: migration hasProblems not.
+			self assert: migration roots asArray equals: {a}.
+			self
+				assert: migration classesToRebuild
+				equals: {b.
+						d.
+						c}.
+			self
+				assert: (self oldVersionsOf: migration)
+				equals: {b.
+						d.
+						c}.
+			newB := dictionary at: #ExampleB.
+			self assert: newB ~~ b.
+			self assert: newB superclass == newA.
+			self assert: (dictionary at: #ExampleD) superclass == newA.
+			self assert: (dictionary at: #ExampleC) superclass == newB.
+			self
+				assert: (migration rebuilt collect: [ :each | each value ]) asArray
+				equals: {newB.
+						dictionary at: #ExampleD.
+						dictionary at: #ExampleC}.
+			self
+				assert: migration logLines asArray
+				equals: #('scope: 1 class names from a class name list' 'rebuilding ExampleB under ExampleA version 2' 'rebuilding ExampleD under ExampleA version 2' 'rebuilding ExampleC under ExampleB version 2' '3 classes rebuilt, 0 problems, scope: 1 class names from a class name list').
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+scopeFromSource
+	"Any [A-Za-z]*[sS]ubclass: 'Name' form defines a class name; a repeated definition counts once as a name."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | source migration |
+			source := 'ubclass: ''AtStart''
+Object subclass: ''ParsedA''
+	instVarNames: #()
+(Object indexableSubclass: ''ParsedB'')
+Object byteSubclass: ''ParsedC''
+Object subclass: ''ParsedA''
+Object ubclass: ''NotParsed''
+Object subclass: ''''
+Object subclass: ''Unterminated'.
+			migration := (self migrationFor: SymbolDictionary new)
+					sourceString: source;
+					dryRun;
+					yourself.
+			self
+				assert: migration scopeNames asSortedCollection asArray
+				equals: #(ParsedA ParsedB ParsedC).
+			self assert: migration definitionCount equals: 4.
+			self assert: migration hasProblems not.
+			self assert: migration classesToRebuild isEmpty.
+			self
+				assert: migration logLines asArray
+				equals: #('scope: 3 class names (4 definitions) from a source string' 'dry run, 0 classes would be rebuilt, 0 problems, scope: 3 class names from a source string').
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+sourceWithoutClassesIsNotAProblem
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | migration |
+			migration := (self migrationFor: SymbolDictionary new)
+					sourceString: 'Object new printString';
+					migrate;
+					yourself.
+			self assert: migration scopeNames isEmpty.
+			self assert: migration definitionCount equals: 0.
+			self assert: migration roots isEmpty.
+			self assert: migration classesToRebuild isEmpty.
+			self assert: migration rebuilt isEmpty.
+			self assert: migration hasProblems not.
+			migration signalIfProblems.
+			self
+				assert: migration logLines asArray
+				equals: #('scope: no classes defined in a source string, nothing to rebuild' '0 classes rebuilt, 0 problems, scope: 0 class names from a source string').
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+staleClassOutsideTheSymbolListIsAProblem
+	"B is defined in a dictionary outside the symbol list and reachable in it only under another name."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary other a b migration |
+			dictionary := SymbolDictionary new.
+			other := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: other.
+			dictionary at: #ExampleAlias put: b.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			migration := (self migrationFor: dictionary) classNames: #(ExampleA).
+			self assert: migration classesToRebuild isEmpty.
+			self
+				assert: (migration analysisProblems collect: [ :each | each asString ]) asArray
+				equals: #('ExampleB: stale but not in the symbol list').
+			self assert: migration problems isEmpty.
+			migration migrate.
+			self
+				assert: (migration problems collect: [ :each | each asString ]) asArray
+				equals: #('ExampleB: stale but not in the symbol list').
+			self assert: migration rebuilt isEmpty.
+			self assert: b classHistory size equals: 1.
+			self
+				assert: migration logLines asArray
+				equals: #('scope: 1 class names from a class name list' 'PROBLEM ExampleB: stale but not in the symbol list' '0 classes rebuilt, 1 problems, scope: 1 class names from a class name list').
+			migration ]
+%
+
+category: 'examples - scope'
+method: GtGsClassMigrationExamples
+unknownPackageGivesEmptyScope
+	"As with an empty class name list or a source without classes, nothing is rebuilt and it is not a problem."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					category: 'ExampleCat'
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					category: 'ExampleCat'
+					in: dictionary.
+			self
+				redefine: 'ExampleA'
+				category: 'ExampleCat'
+				in: dictionary.
+			migration := (self migrationFor: dictionary)
+					sourcePackages: #('ExampleNoSuchPackage');
+					dryRun;
+					yourself.
+			self assert: migration scopeNames isEmpty.
+			self assert: migration classesToRebuild isEmpty.
+			self assert: migration hasProblems not.
+			self assert: (dictionary at: #ExampleB) == b.
+			self
+				assert: migration logLines asArray
+				equals: #('scope: no classes in 1 package, nothing to rebuild' 'dry run, 0 classes would be rebuilt, 0 problems, scope: 0 class names from 1 package').
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+unrunMigrationShowsClassesToRebuild
+	"The analysis of an unrun migration has no side effects; a run analyzes afresh and logs the scope."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b c d migration cache messageText |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: dictionary.
+			c := self
+					define: 'ExampleC'
+					superclass: b
+					in: dictionary.
+			d := self
+					define: 'ExampleD'
+					superclass: a
+					in: dictionary.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			cache := SessionTemps current at: #GtGs_ClassOrganizer_Cache otherwise: nil.
+			migration := (self migrationFor: dictionary) classNames: #(ExampleA).
+			self assert: migration roots asArray equals: {a}.
+			self
+				assert: migration classesToRebuild
+				equals: {b.
+						d.
+						c}.
+			self assert: migration analysisProblems isEmpty.
+			self assert: migration hasRun not.
+			self assert: migration isDryRun not.
+			self assert: migration logLines isEmpty.
+			self assert: migration problems isEmpty.
+			self assert: migration rebuilt isEmpty.
+			self assert: migration rebuiltCount equals: 0.
+			self assert: b classHistory size equals: 1.
+			self
+				assert: (SessionTemps current at: #GtGs_ClassOrganizer_Cache otherwise: nil) == cache.
+			migration migrate.
+			self assert: migration hasRun.
+			self
+				assert: migration logLines first
+				equals: 'scope: 1 class names from a class name list'.
+			self
+				assert: migration classesToRebuild
+				equals: {b.
+						d.
+						c}.
+			self
+				assert: (self oldVersionsOf: migration)
+				equals: {b.
+						d.
+						c}.
+			self assert: migration hasProblems not.
+			messageText := [ migration dryRun.
+				nil ] on: Error do: [ :ex | ex messageText ].
+			self
+				assert: messageText asString
+				equals: 'GtGsClassMigration: a migration runs only once'.
+			migration ]
+%
+
+category: 'examples - running'
+method: GtGsClassMigrationExamples
+unrunMigrationWithMissingSourceFile
+	"Printing does not read the source file, and the analysis error shows as a problem."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | migration path |
+			path := '/nonexistent-GtGsClassMigrationExamples/source.gs'.
+			migration := (self migrationOn: (SymbolList with: SymbolDictionary new))
+					sourceFile: path;
+					yourself.
+			self
+				assert: migration printString
+				equals: 'aGtGsClassMigration (' , path , ', unrun)'.
+			self
+				assert: (migration viewProblems collect: [ :each | each asString ]) asArray
+				equals: {'rebuildStaleSubclasses: cannot open ' , path}.
+			self assert: (migration analysisItems: [ migration roots asArray ]) isEmpty.
+			self assert: migration hasRun not.
+			migration ]
+%
+
+category: 'examples'
+method: GtGsClassMigrationExamples
+unscopedRebuildsEveryStaleClass
+	"Without a scope every stale class in the symbol list is rebuilt, so the symbol list holds only the example dictionary: stale classes in Globals must not be touched."
+
+	<gtExample>
+	<return: #GtGsClassMigration>
+	^ self
+		inStone: [ | dictionary a b x y migration |
+			dictionary := SymbolDictionary new.
+			a := self
+					define: 'ExampleA'
+					superclass: Object
+					in: dictionary.
+			b := self
+					define: 'ExampleB'
+					superclass: a
+					in: dictionary.
+			x := self
+					define: 'ExampleX'
+					superclass: Object
+					in: dictionary.
+			y := self
+					define: 'ExampleY'
+					superclass: x
+					in: dictionary.
+			self
+				define: 'ExampleA'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			self
+				define: 'ExampleX'
+				superclass: Object
+				instVarNames: #(added)
+				in: dictionary.
+			migration := (self migrationOn: (SymbolList with: dictionary))
+					migrate;
+					yourself.
+			self assert: migration hasProblems not.
+			self assert: migration scopeNames isNil.
+			self
+				assert: migration roots asArray
+				equals: {a.
+						x}.
+			self
+				assert: (self oldVersionsOf: migration)
+				equals: {b.
+						y}.
+			self
+				assert: (dictionary at: #ExampleB) superclass == (dictionary at: #ExampleA).
+			self
+				assert: (dictionary at: #ExampleY) superclass == (dictionary at: #ExampleX).
+			self
+				assert: migration logLines asArray
+				equals: #('scope: every stale class in the symbol list' 'rebuilding ExampleB under ExampleA version 2' 'rebuilding ExampleY under ExampleX version 2' '2 classes rebuilt, 0 problems, scope: whole symbol list').
+			migration ]
+%
+
+category: 'private'
+method: GtGsClassMigrationExamples
+withSourceFile: aString do: aBlock
+	"Write aString to a new file on the gem's host, evaluate aBlock with its path, then remove the file."
+
+	| path file |
+	path := ((System gemEnvironmentVariable: 'TMPDIR') ifNil: [ '/tmp' ])
+			, '/GtGsClassMigrationExamples-' , Object new asOop printString , '.gs'.
+	file := GsFile openWriteOnServer: path.
+	file ifNil: [ Error signal: 'cannot write ' , path ].
+	[ file nextPutAll: aString ] ensure: [ file close ].
+	^ [ aBlock value: path ] ensure: [ GsFile removeServerFile: path ]
 %
 
 ! Class implementation for 'GtGsRelease'
