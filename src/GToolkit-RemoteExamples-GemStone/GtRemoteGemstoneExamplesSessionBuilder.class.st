@@ -51,20 +51,21 @@ GtRemoteGemstoneExamplesSessionBuilder >> createConnector [
 { #category : #accessing }
 GtRemoteGemstoneExamplesSessionBuilder >> createConnectorNamed: aConnectorName [
 	| defaultConnectorName connector |
-	defaultConnectorName := GtGemStoneSessionRegistry default
-				defaultConnectorName.
+	defaultConnectorName := GtGemStoneSessionRegistry default defaultConnectorName.
 	defaultConnectorName = GtGemStoneNullConnector connectorName
-		ifTrue: [^self createLocalConnectorNamed: aConnectorName].
+		ifTrue: [ ^ self createLocalConnectorNamed: aConnectorName ].
 	connector := GtGemStoneSessionRegistry default
-		connectorNamed: defaultConnectorName
-		ifPresent: [ :aConnector | aConnector copy ]
-		ifAbsent: [ GtGemStoneSessionRegistry default connectors anyOne copy ].
+			connectorNamed: defaultConnectorName
+			ifPresent: [ :aConnector | aConnector copy ]
+			ifAbsent: [ GtGemStoneSessionRegistry default connectors
+					ifEmpty: [ ^ self createLocalConnectorNamed: aConnectorName ]
+					ifNotEmpty: [ :connectors | connectors anyOne copy ] ].
 	connector
 		username: 'SystemUser';
 		password: 'swordfish';
 		registry: nil.
 	connector name: aConnectorName.
-	^connector
+	^ connector
 ]
 
 { #category : #accessing }
