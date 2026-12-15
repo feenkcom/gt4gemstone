@@ -10,7 +10,7 @@ GtGemStonePhlowInspectorObject >> configurePageViewModel: aPageViewModel [
 		gemstoneBehaviourSpecification: objectInspectorAdaptor gtRemoteBehaviourSpecification
 ]
 
-{ #category : #'as yet unclassified' }
+{ #category : #accessing }
 GtGemStonePhlowInspectorObject >> inspectorTitleStringForWrappedObject [
 	^ objectInspectorAdaptor gtInspectorRemoteSideTitleString
 ]
