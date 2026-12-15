@@ -66,11 +66,12 @@ LeGemStoneSnippetElement >> unsubscribeFromSnippetViewModel [
 { #category : #private }
 LeGemStoneSnippetElement >> updateLanguageLabel [
 	"Update the receiver's label"
-	| label |
 
+	| label |
 	label := snippetViewModel elementLanguageLabel.
 
 	languageElement registry: snippetViewModel gemstoneSessionRegistry.
-	languageElement label: (label asRopedText glamorousRegularFont 
-		foreground: BrGlamorousColors textMarkupColor).
+	languageElement
+		label: (label asRopedText glamorousRegularFont
+				foreground: languageElement theme markup foreground)
 ]

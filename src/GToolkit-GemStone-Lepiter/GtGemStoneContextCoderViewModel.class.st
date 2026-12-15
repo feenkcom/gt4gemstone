@@ -79,7 +79,9 @@ GtGemStoneContextCoderViewModel >> programCounterRange [
 { #category : #accessing }
 GtGemStoneContextCoderViewModel >> programCounterTextAttribute [
 	^ ProgramCounterTextAttribute
-		ifNil: [ ProgramCounterTextAttribute := (BlTextHighlightAttribute paint: BrGlamorousColors debuggerTextHighlightColor) beNotOverwritableByStyler ]
+		ifNil: [ ProgramCounterTextAttribute := (BlTextHighlightAttribute
+					paint: BlTheme default editor programCounterHighlight)
+					beNotOverwritableByStyler ]
 ]
 
 { #category : #accessing }
@@ -113,7 +115,7 @@ GtGemStoneContextCoderViewModel >> updateProgramCounterRange: aSourceCode [
 				removeHighlightsWithId: #'debugger--program-counter';
 				addHighlight: (BrTextHighlight
 							id: self class debuggerTextHighlightId
-							color: BrGlamorousColors debuggerTextHighlightColor)
+							color: BlTheme default editor programCounterHighlight)
 					overRange: (BrTextCharacterRange
 							start: (anInterval first min: aSourceText text size)
 							end: (anInterval last min: aSourceText text size)
