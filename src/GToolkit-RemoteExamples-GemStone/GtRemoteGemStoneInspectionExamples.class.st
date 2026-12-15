@@ -68,7 +68,7 @@ GtRemoteGemStoneInspectionExamples >> associationInspection [
 GtRemoteGemStoneInspectionExamples >> booleanInspection [
 	<gtExample>
 	<after: #stopServer>
-	<return: #AssertionFailure>
+
 	^ self
 		assertObjectInspectionFor: [ true ]
 		withTypeName: #Boolean

@@ -50,32 +50,50 @@ GtRemoteGemstoneExamplesSessionBuilder >> createConnector [
 
 { #category : #accessing }
 GtRemoteGemstoneExamplesSessionBuilder >> createConnectorNamed: aConnectorName [
-	| namedConnectors connector libraryDirectory netldi |
-
-	namedConnectors := GtGemStoneSessionRegistry default propertiesFile namedConnectors.
-	namedConnectors ifNotEmpty:
-		[ | anyOne |
-		anyOne := namedConnectors anyOne.
-		libraryDirectory := anyOne libraryPath.
-		netldi := anyOne netldi]
-	ifEmpty:
-		[ libraryDirectory := FileLocator imageDirectory / 'remote-gemstone'.
-		netldi := 'gs64ldi' ].
-	self assert: libraryDirectory isDirectory.
-	
-	connector := GtGemStoneGciConnector new
-		gemstoneVersion: GtGemStoneGciConnector defaultGemStoneVersion;
-		libraryPath: libraryDirectory;
-		host: 'localhost';
-		netldi: netldi;
-		stone: 'gs64stone';
+	| defaultConnectorName connector |
+	defaultConnectorName := GtGemStoneSessionRegistry default defaultConnectorName.
+	defaultConnectorName = GtGemStoneNullConnector connectorName
+		ifTrue: [ ^ self createLocalConnectorNamed: aConnectorName ].
+	connector := GtGemStoneSessionRegistry default
+			connectorNamed: defaultConnectorName
+			ifPresent: [ :aConnector | aConnector copy ]
+			ifAbsent: [ GtGemStoneSessionRegistry default connectors
+					ifEmpty: [ ^ self createLocalConnectorNamed: aConnectorName ]
+					ifNotEmpty: [ :connectors | connectors anyOne copy ] ].
+	connector
 		username: 'SystemUser';
-		password: 'swordfish'.
-
-	aConnectorName ifNotNil: [
-		connector name: aConnectorName ].
-		
+		password: 'swordfish';
+		registry: nil.
+	connector name: aConnectorName.
 	^ connector
+]
+
+{ #category : #accessing }
+GtRemoteGemstoneExamplesSessionBuilder >> createLocalConnectorNamed: aConnectorName [
+	| availableConnectors connector libraryDirectory netldi |
+	availableConnectors := GtGemStoneSessionRegistry default connectors.
+	availableConnectors ifNotEmpty: 
+			[| anyOne |
+			anyOne := availableConnectors anyOne.
+			libraryDirectory := anyOne libraryPath.
+			netldi := anyOne netldi].
+	(libraryDirectory isNil or: [libraryDirectory isDirectory not])
+		ifTrue: 
+			[libraryDirectory := FileLocator imageDirectory / 'remote-gemstone'.
+			netldi := 'gs64ldi'].
+	self assert: libraryDirectory isDirectory
+		description: 
+			['FileReference is not a directory: ' , libraryDirectory fullName].
+	connector := (GtGemStoneGciConnector new)
+				gemstoneVersion: GtGemStoneGciConnector defaultGemStoneVersion;
+				libraryPath: libraryDirectory;
+				host: 'localhost';
+				netldi: netldi;
+				stone: 'gs64stone';
+				username: 'SystemUser';
+				password: 'swordfish'.
+	aConnectorName ifNotNil: [connector name: aConnectorName].
+	^connector
 ]
 
 { #category : #accessing }
