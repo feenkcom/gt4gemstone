@@ -87,8 +87,8 @@ GtGemStoneWorkspaceVariable >> isValidBinding [
 { #category : #'gt - extensions' }
 GtGemStoneWorkspaceVariable >> statusColor [
 	^ self isValidBinding
-		ifTrue: [ BrGlamorousColors successBackgroundColor ]
-		ifFalse: [ BrGlamorousColors failureBackgroundColor ]
+		ifTrue: [ BlTheme default status successBackgroundColor ]
+		ifFalse: [ BlTheme default status failureBackgroundColor ]
 ]
 
 { #category : #'gt - extensions' }
@@ -102,7 +102,7 @@ GtGemStoneWorkspaceVariable >> statusLabel [
 GtGemStoneWorkspaceVariable >> valueColor [
 	^ self isValidBinding
 		ifTrue: [ Color transparent ]
-		ifFalse: [BrGlamorousColors failureBackgroundColor]
+		ifFalse: [ BlTheme default status failureBackgroundColor ]
 ]
 
 { #category : #'gt - extensions' }

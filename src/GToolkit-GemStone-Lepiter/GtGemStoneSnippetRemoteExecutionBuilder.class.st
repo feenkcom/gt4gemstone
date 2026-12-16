@@ -201,53 +201,41 @@ GtGemStoneSnippetRemoteExecutionBuilder >> gtViewRemoteScriptFor: aView [
 ]
 
 { #category : #'gt - extensions' }
-GtGemStoneSnippetRemoteExecutionBuilder >> gtViewRequiredBindingsFor: aView [ 
+GtGemStoneSnippetRemoteExecutionBuilder >> gtViewRequiredBindingsFor: aView [
 	<gtView>
-	
-	(remoteBindings isNil or: [ visitor isNil ]) 
-		ifTrue: [ ^ aView empty ].
-	
-	^ aView columnedList 
+	(remoteBindings isNil or: [ visitor isNil ]) ifTrue: [ ^ aView empty ].
+
+	^ aView columnedList
 		title: 'Required bindings';
 		priority: 5;
 		items: [ visitor requiredVariableNames sorted ];
 		column: 'Name' text: [ :each | each printString ];
-		column: 'Value' textDo: [ :aColumn |
-			aColumn 
-				format: [ :aVariableName | 
-					localBindings
-						bindingValueOf: aVariableName
-						ifPresent: [ :aBindingValue |  
-							(self 
-								createGemStoneBingingName: aVariableName 
-								value: aBindingValue) valueLabel ]
-						ifAbsent: [ '<missing>' ] ];
-				background: [ :aVariableName | 
-					localBindings
-						bindingValueOf: aVariableName
-						ifPresent: [ :aBindingValue | 
-							(self 
-								createGemStoneBingingName: aVariableName 
-								value: aBindingValue) valueColor ]
-						ifAbsent: [ BrGlamorousColors paleErrorBackgroundColor ] ] ];
-		column: 'Is Valid' textDo: [ :aColumn |
-			aColumn 
-				format: [ :aVariableName | 
-					localBindings
-						bindingValueOf: aVariableName
-						ifPresent: [ :aBindingValue | 
-							(self 
-								createGemStoneBingingName: aVariableName 
-								value: aBindingValue) statusLabel ]
-						ifAbsent: [ 'Missing' ]  ];
-				background: [ :aVariableName | 
-					localBindings
-						bindingValueOf: aVariableName
-						ifPresent: [ :aBindingValue |
-							(self 
-								createGemStoneBingingName: aVariableName 
-								value: aBindingValue) statusColor ]
-						ifAbsent: [ BrGlamorousColors paleErrorBackgroundColor ] ] ];
+		column: 'Value'
+			textDo: [ :aColumn | 
+				aColumn
+					format: [ :aVariableName | 
+						localBindings
+							bindingValueOf: aVariableName
+							ifPresent: [ :aBindingValue | (self createGemStoneBingingName: aVariableName value: aBindingValue) valueLabel ]
+							ifAbsent: [ '<missing>' ] ];
+					background: [ :aVariableName | 
+						localBindings
+							bindingValueOf: aVariableName
+							ifPresent: [ :aBindingValue | (self createGemStoneBingingName: aVariableName value: aBindingValue) valueColor ]
+							ifAbsent: [ BlTheme default status paleErrorBackgroundColor ] ] ];
+		column: 'Is Valid'
+			textDo: [ :aColumn | 
+				aColumn
+					format: [ :aVariableName | 
+						localBindings
+							bindingValueOf: aVariableName
+							ifPresent: [ :aBindingValue | (self createGemStoneBingingName: aVariableName value: aBindingValue) statusLabel ]
+							ifAbsent: [ 'Missing' ] ];
+					background: [ :aVariableName | 
+						localBindings
+							bindingValueOf: aVariableName
+							ifPresent: [ :aBindingValue | (self createGemStoneBingingName: aVariableName value: aBindingValue) statusColor ]
+							ifAbsent: [ BlTheme default status paleErrorBackgroundColor ] ] ];
 		send: #value
 ]
 
